@@ -256,7 +256,14 @@ export const BoardSettingsDrawer: React.FC<BoardSettingsDrawerProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-[#D9AC4A]/30 flex items-center justify-between gap-3">
+        <div className="px-5 py-3.5 border-t border-[#D9AC4A]/30">
+          <a
+            href="#/admin"
+            className="block text-center text-xs font-medium text-[#F4C960] hover:text-[#fae08e] underline underline-offset-4 py-1"
+          >
+            Buka Halaman Admin →
+          </a>
+          <div className="flex items-center justify-between gap-3 pt-2">
           <button
             type="button"
             onClick={onReset}
@@ -272,6 +279,7 @@ export const BoardSettingsDrawer: React.FC<BoardSettingsDrawerProps> = ({
           >
             Selesai
           </button>
+          </div>
         </div>
       </div>
     </div>

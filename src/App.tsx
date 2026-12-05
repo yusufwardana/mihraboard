@@ -16,6 +16,7 @@ import { PrayerScheduleCard } from './components/PrayerScheduleCard';
 import { Scene3DControlDock } from './components/Scene3DControlDock';
 import { DEFAULT_BOARD_CONFIG } from './data/defaultBoardData';
 import { useBoardData } from './hooks/useBoardData';
+import AdminPage from './pages/AdminPage';
 import { CameraPresetKey, LightingPresetKey } from './three/mosqueScene';
 import { getPhaseLabelForHour } from './three/skyDome';
 import { BoardConfig, InfoSlideMode } from './types/board';
@@ -40,6 +41,15 @@ const PRESET_HOUR_VALUES: Record<Exclude<LightingPresetKey, 'auto'>, number> = {
 };
 
 export default function App() {
+  // Hash routing: #/admin renders the admin page, anything else the board.
+  // (No router dependency — a plain /admin path would 404 on static hosting.)
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onHashChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   const [config, setConfig] = useState<BoardConfig>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -190,6 +200,11 @@ export default function App() {
       // Ignore
     }
   };
+
+  // Hash-routed admin page (checked after all hooks above).
+  if (hash === '#/admin' || hash.startsWith('#/admin/')) {
+    return <AdminPage />;
+  }
 
   return (
     <div className="relative min-h-dvh lg:h-dvh w-full bg-[#06110D] select-none lg:overflow-hidden">
