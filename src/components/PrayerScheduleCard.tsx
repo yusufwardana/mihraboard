@@ -30,7 +30,7 @@ export const PrayerScheduleCard: React.FC<PrayerScheduleCardProps> = ({
             JADWAL SHOLAT
           </h2>
         </div>
-        <span className="tv-fs-schedule-tz px-[0.8em] py-[0.18em] rounded-full border border-[#D4A74A]/60 bg-[#0B204A]/80 text-[#F4C960] font-bold tracking-wider uppercase shrink-0">
+        <span className="tv-fs-schedule-tz px-[0.8em] py-[0.18em] rounded-full border border-[#D4A74A]/60 bg-[#0D241B]/85 text-[#F4C960] font-bold tracking-wider uppercase shrink-0">
           {timezoneLabel}
         </span>
       </div>
@@ -58,7 +58,7 @@ export const PrayerScheduleCard: React.FC<PrayerScheduleCardProps> = ({
                 </span>
                 <span
                   className={`tv-fs-prayer-iq font-medium whitespace-nowrap ${
-                    isActive ? 'text-[#FFF4D6]' : 'text-[#AEBBD1]'
+                    isActive ? 'text-[#FFF4D6]' : 'text-[#AFC2B7]'
                   }`}
                 >
                   {prayer.iqamahMinutes !== null ? `Iq. +${prayer.iqamahMinutes} mnt` : '–'}

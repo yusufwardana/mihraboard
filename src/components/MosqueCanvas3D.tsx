@@ -70,10 +70,10 @@ export const MosqueCanvas3D: React.FC<MosqueCanvas3DProps> = ({
 
       {contextStatus !== 'ready' && (
         <div
-          className="absolute inset-0 flex items-center justify-center bg-[#040D24] text-center px-6"
+          className="absolute inset-0 flex items-center justify-center bg-[#06120E] text-center px-6"
           role="status"
         >
-          <div className="max-w-md rounded-2xl border border-[#D9AC4A]/50 bg-[#071636] p-6">
+          <div className="max-w-md rounded-2xl border border-[#D9AC4A]/50 bg-[#091D15] p-6">
             <p className="text-[#F4C960] font-bold text-sm uppercase tracking-wider">
               {contextStatus === 'lost' ? 'Konteks WebGL Terputus' : 'Mode Grafis Cadangan'}
             </p>

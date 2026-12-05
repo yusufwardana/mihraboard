@@ -134,103 +134,72 @@ export const HangingLanternSVG: React.FC<{ className?: string }> = ({ className 
 export const EmeraldMosqueSilhouette: React.FC<{ className?: string }> = ({ className = '' }) => (
   <svg viewBox="0 0 480 180" fill="none" preserveAspectRatio="none" className={className} aria-hidden="true">
     <defs>
-      <radialGradient id="emeraldDomeGlow" cx="50%" cy="70%" r="55%">
-        <stop offset="0%" stopColor="#A9E34B" stopOpacity="0.55" />
-        <stop offset="50%" stopColor="#2FB364" stopOpacity="0.24" />
+      <radialGradient id="emeraldDomeGlow" cx="50%" cy="76%" r="54%">
+        <stop offset="0%" stopColor="#D6EC91" stopOpacity="0.42" />
+        <stop offset="48%" stopColor="#2FB364" stopOpacity="0.2" />
         <stop offset="100%" stopColor="#083A24" stopOpacity="0" />
       </radialGradient>
+      <linearGradient id="emeraldFarSilhouette" x1="0" y1="50" x2="0" y2="180" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0C4A2E" stopOpacity="0.48" />
+        <stop offset="100%" stopColor="#041F13" stopOpacity="0.88" />
+      </linearGradient>
       <linearGradient id="emeraldSilhouette" x1="0" y1="30" x2="0" y2="180" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#093B25" stopOpacity="0.88" />
-        <stop offset="100%" stopColor="#031D12" stopOpacity="0.98" />
+        <stop offset="0%" stopColor="#07311E" stopOpacity="0.9" />
+        <stop offset="100%" stopColor="#02170D" stopOpacity="0.99" />
       </linearGradient>
     </defs>
-    {/* Warm emerald/gold radial light behind domes */}
-    <ellipse cx="240" cy="145" rx="220" ry="110" fill="url(#emeraldDomeGlow)" />
-    {/* Background domes */}
+    {/* Warm horizon mist behind architectural domes */}
+    <ellipse cx="240" cy="148" rx="220" ry="105" fill="url(#emeraldDomeGlow)" />
+    {/* Distant layered wing arcades & flanking domes */}
     <path
-      d="M0 180V136H34L42 108L50 136H78V118C78 100 94 88 108 88C122 88 138 100 138 118V136H172V112C172 78 208 46 240 28C272 46 308 78 308 112V136H342V118C342 100 358 88 372 88C386 88 402 100 402 118V136H430L438 108L446 136H480V180H0Z"
+      d="M0 180V146H54V126C54 112 72 100 88 100C104 100 122 112 122 126V146H358V126C358 112 376 100 392 100C408 100 426 112 426 126V146H480V180H0Z"
+      fill="url(#emeraldFarSilhouette)"
+    />
+    {/* Primary classical main dome & stepped parapet */}
+    <path
+      d="M0 180V148H154V118H178C184 82 212 52 240 36C268 52 296 82 302 118H326V148H480V180H0Z"
       fill="url(#emeraldSilhouette)"
     />
-    {/* Minarets */}
-    <rect x="148" y="64" width="12" height="80" fill="#062B1A" />
-    <path d="M154 38L146 64H162L154 38Z" fill="#062B1A" />
-    <line x1="154" y1="30" x2="154" y2="39" stroke="#C7DA63" strokeWidth="1.5" />
+    {/* Subtle stone colonnade arch cutouts */}
+    <path
+      d="M174 176V156C174 148 184 148 184 156V176H174ZM204 176V154C204 145 215 145 215 154V176H204ZM234 176V150C234 140 246 140 246 150V176H234ZM265 176V154C265 145 276 145 276 154V176H265ZM296 176V156C296 148 306 148 306 156V176H296Z"
+      fill="#1E7B48"
+      fillOpacity="0.22"
+    />
+    {/* Slender left & right minarets with tiered balconies */}
+    <rect x="148" y="62" width="8" height="88" fill="#052617" />
+    <rect x="145" y="76" width="14" height="3" fill="#083B24" />
+    <path d="M152 38L147 62H157L152 38Z" fill="#052617" />
+    <line x1="152" y1="30" x2="152" y2="39" stroke="#D5C878" strokeWidth="1.1" />
 
-    <rect x="320" y="64" width="12" height="80" fill="#062B1A" />
-    <path d="M326 38L318 64H334L326 38Z" fill="#062B1A" />
-    <line x1="326" y1="30" x2="326" y2="39" stroke="#C7DA63" strokeWidth="1.5" />
+    <rect x="324" y="62" width="8" height="88" fill="#052617" />
+    <rect x="321" y="76" width="14" height="3" fill="#083B24" />
+    <path d="M328 38L323 62H333L328 38Z" fill="#052617" />
+    <line x1="328" y1="30" x2="328" y2="39" stroke="#D5C878" strokeWidth="1.1" />
 
-    {/* Center spire */}
-    <line x1="240" y1="12" x2="240" y2="29" stroke="#E4D468" strokeWidth="2" />
-    <circle cx="240" cy="12" r="2" fill="#F2E27A" />
+    {/* Delicate center alem finial */}
+    <line x1="240" y1="20" x2="240" y2="37" stroke="#E4D47A" strokeWidth="1.4" />
+    <circle cx="240" cy="24" r="1.6" fill="#EDE08A" />
   </svg>
 );
 
 export const BackgroundMosqueScene: React.FC = () => (
   <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden" aria-hidden="true">
-    {/* Translucent royal sapphire vignette letting the animated time-of-day sky breathe behind */}
+    {/* Translucent emerald-obsidian vignette framing the 3D architectural mosque & atmospheric sky */}
     <div
       className="absolute inset-0"
       style={{
         background:
-          'radial-gradient(circle at 50% 34%, rgba(8, 24, 58, 0.16) 0%, rgba(5, 16, 44, 0.44) 50%, rgba(3, 10, 28, 0.72) 100%)',
+          'radial-gradient(circle at 50% 34%, rgba(6, 20, 15, 0.04) 0%, rgba(5, 16, 12, 0.24) 55%, rgba(3, 10, 8, 0.56) 100%)',
       }}
     />
-    {/* Subtle warm golden halo behind center arch apex */}
+    {/* Subtle warm ambient glow behind center arch apex */}
     <div
-      className="absolute left-1/2 top-[22%] -translate-x-1/2 w-[480px] h-[220px] rounded-full blur-3xl opacity-35"
+      className="absolute left-1/2 top-[22%] -translate-x-1/2 w-[480px] h-[220px] rounded-full blur-3xl opacity-30"
       style={{
-        background: 'radial-gradient(circle, rgba(246, 200, 86, 0.55) 0%, rgba(212, 152, 42, 0.14) 55%, transparent 100%)',
+        background: 'radial-gradient(circle, rgba(246, 200, 86, 0.45) 0%, rgba(212, 152, 42, 0.1) 55%, transparent 100%)',
       }}
     />
-    {/* Translucent mosque skyline silhouette across upper/middle canvas */}
-    <svg
-      viewBox="0 0 1920 1080"
-      fill="none"
-      preserveAspectRatio="xMidYMid slice"
-      className="absolute inset-0 w-full h-full opacity-[0.22]"
-    >
-      <defs>
-        <linearGradient id="skylineGrad" x1="0" y1="150" x2="0" y2="900" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#1B4F9E" stopOpacity="0.65" />
-          <stop offset="100%" stopColor="#040D22" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      {/* Left distant domes */}
-      <path
-        d="M120 740V460C120 390 195 340 245 310C295 340 370 390 370 460V740H120Z"
-        fill="url(#skylineGrad)"
-      />
-      <rect x="75" y="230" width="22" height="510" fill="url(#skylineGrad)" />
-      <path d="M86 155L70 230H102L86 155Z" fill="url(#skylineGrad)" />
-      {/* Center-right minarets & domes */}
-      <rect x="1150" y="185" width="20" height="520" fill="url(#skylineGrad)" />
-      <path d="M1160 115L1146 185H1174L1160 115Z" fill="url(#skylineGrad)" />
-      <rect x="1220" y="220" width="24" height="500" fill="url(#skylineGrad)" />
-      <path d="M1232 140L1215 220H1249L1232 140Z" fill="url(#skylineGrad)" />
-      <path
-        d="M1275 740V430C1275 345 1370 285 1445 250C1520 285 1615 345 1615 430V740H1275Z"
-        fill="url(#skylineGrad)"
-      />
-      <rect x="1660" y="190" width="26" height="550" fill="url(#skylineGrad)" />
-      <path d="M1673 105L1654 190H1692L1673 105Z" fill="url(#skylineGrad)" />
-      <path
-        d="M1705 740V480C1705 420 1765 375 1825 350C1885 375 1920 420 1920 480V740H1705Z"
-        fill="url(#skylineGrad)"
-      />
-    </svg>
-    {/* Subtle starlight particles */}
-    <svg viewBox="0 0 1920 1080" fill="none" className="absolute inset-0 w-full h-full opacity-45">
-      <circle cx="290" cy="145" r="1.5" fill="#FDE6A8" />
-      <circle cx="445" cy="95" r="1.2" fill="#FDE6A8" />
-      <circle cx="670" cy="175" r="1.4" fill="#FDE6A8" />
-      <circle cx="1180" cy="150" r="1.3" fill="#FDE6A8" />
-      <circle cx="1365" cy="90" r="1.6" fill="#FDE6A8" />
-      <circle cx="1520" cy="175" r="1.2" fill="#FDE6A8" />
-      <circle cx="960" cy="130" r="1.8" fill="#FFF3C8" />
-      <circle cx="880" cy="180" r="1.1" fill="#FDE6A8" />
-      <circle cx="1040" cy="190" r="1.2" fill="#FDE6A8" />
-    </svg>
   </div>
 );
 
@@ -238,8 +207,8 @@ export const IslamicLatticeCorner: React.FC<{ className?: string }> = ({ classNa
   <svg viewBox="0 0 260 64" fill="none" className={className} aria-hidden="true">
     <defs>
       <linearGradient id="latticeFade" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#5890D8" stopOpacity="0" />
-        <stop offset="45%" stopColor="#6EA8E8" stopOpacity="0.45" />
+        <stop offset="0%" stopColor="#3D9970" stopOpacity="0" />
+        <stop offset="45%" stopColor="#52B788" stopOpacity="0.42" />
         <stop offset="85%" stopColor="#E6B954" stopOpacity="0.55" />
         <stop offset="100%" stopColor="#E6B954" stopOpacity="0.2" />
       </linearGradient>

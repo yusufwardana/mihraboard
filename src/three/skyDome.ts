@@ -5,10 +5,11 @@ export interface SkyKeyframeState {
   mid: THREE.Color;
   horizon: THREE.Color;
   cloudColor: THREE.Color;
+  cloudShadow: THREE.Color;
   cloudOpacity: number;
   starVisibility: number;
-  sunElevation: number; // -1..1
-  sunAzimuth: number; // radians
+  sunElevation: number;
+  sunAzimuth: number;
   sunColor: THREE.Color;
   sunIntensity: number;
   keyColor: THREE.Color;
@@ -28,6 +29,7 @@ interface RawKeyframe {
   mid: string;
   horizon: string;
   cloudColor: string;
+  cloudShadow: string;
   cloudOpacity: number;
   starVisibility: number;
   sunColor: string;
@@ -42,181 +44,190 @@ interface RawKeyframe {
   exposure: number;
 }
 
+// Naturalistic emerald-obsidian, bronze twilight, and misty sage-ivory sky palettes (non-blue)
 const SKY_KEYFRAMES: RawKeyframe[] = [
   {
-    hour: 0.0, // Tengah malam
-    zenith: '#020716',
-    mid: '#061433',
-    horizon: '#0b2250',
-    cloudColor: '#1d3666',
-    cloudOpacity: 0.22,
+    hour: 0.0,
+    zenith: '#040d0a',
+    mid: '#091b14',
+    horizon: '#122b21',
+    cloudColor: '#233b32',
+    cloudShadow: '#0b1612',
+    cloudOpacity: 0.42,
     starVisibility: 1.0,
-    sunColor: '#cfe2ff',
-    sunIntensity: 0.25,
-    keyColor: '#98baff',
-    keyIntensity: 1.65,
-    hemiSky: '#2e589e',
-    hemiGround: '#140f0a',
-    hemiIntensity: 0.85,
-    lanternIntensity: 3.8,
-    fogDensity: 0.016,
-    exposure: 1.1,
-  },
-  {
-    hour: 4.5, // Subuh / Fajar menyingsing
-    zenith: '#0a1840',
-    mid: '#233f7a',
-    horizon: '#c26e5c',
-    cloudColor: '#e89d86',
-    cloudOpacity: 0.36,
-    starVisibility: 0.42,
-    sunColor: '#ffad78',
-    sunIntensity: 0.65,
-    keyColor: '#ffc49b',
-    keyIntensity: 1.95,
-    hemiSky: '#5878ba',
-    hemiGround: '#241a18',
-    hemiIntensity: 1.02,
-    lanternIntensity: 3.1,
-    fogDensity: 0.015,
+    sunColor: '#efe6cf',
+    sunIntensity: 0.45,
+    keyColor: '#d4ceb8',
+    keyIntensity: 1.38,
+    hemiSky: '#2e5243',
+    hemiGround: '#1a1510',
+    hemiIntensity: 0.82,
+    lanternIntensity: 3.4,
+    fogDensity: 0.011,
     exposure: 1.08,
   },
   {
-    hour: 6.2, // Terbit / Pagi cerah
-    zenith: '#16458a',
-    mid: '#4b86c7',
-    horizon: '#f3be84',
-    cloudColor: '#ffe3bf',
-    cloudOpacity: 0.44,
-    starVisibility: 0.05,
-    sunColor: '#ffe29c',
-    sunIntensity: 1.15,
-    keyColor: '#ffdfb0',
-    keyIntensity: 2.55,
-    hemiSky: '#7fb2eb',
-    hemiGround: '#3d3024',
-    hemiIntensity: 1.15,
-    lanternIntensity: 1.6,
-    fogDensity: 0.012,
-    exposure: 1.12,
+    hour: 4.5,
+    zenith: '#131016',
+    mid: '#382a34',
+    horizon: '#a66248',
+    cloudColor: '#db9a7d',
+    cloudShadow: '#3d3034',
+    cloudOpacity: 0.56,
+    starVisibility: 0.45,
+    sunColor: '#f7b68a',
+    sunIntensity: 0.72,
+    keyColor: '#efc09b',
+    keyIntensity: 1.85,
+    hemiSky: '#6e575e',
+    hemiGround: '#241c17',
+    hemiIntensity: 0.95,
+    lanternIntensity: 2.8,
+    fogDensity: 0.011,
+    exposure: 1.08,
   },
   {
-    hour: 9.5, // Pagi menjelang Dzuhur
-    zenith: '#0f3f85',
-    mid: '#2e71b8',
-    horizon: '#7bb2e3',
-    cloudColor: '#e6f0fc',
-    cloudOpacity: 0.42,
-    starVisibility: 0.0,
-    sunColor: '#fff6db',
-    sunIntensity: 1.25,
-    keyColor: '#fff1d6',
-    keyIntensity: 2.8,
-    hemiSky: '#7cb2f5',
-    hemiGround: '#362e24',
-    hemiIntensity: 1.18,
+    hour: 6.2,
+    zenith: '#21453a',
+    mid: '#52786a',
+    horizon: '#e8c49b',
+    cloudColor: '#f7e6cf',
+    cloudShadow: '#737d75',
+    cloudOpacity: 0.58,
+    starVisibility: 0.04,
+    sunColor: '#ffdfb0',
+    sunIntensity: 1.15,
+    keyColor: '#ffdfba',
+    keyIntensity: 2.45,
+    hemiSky: '#8ca89a',
+    hemiGround: '#403428',
+    hemiIntensity: 1.12,
     lanternIntensity: 1.2,
-    fogDensity: 0.011,
-    exposure: 1.14,
+    fogDensity: 0.009,
+    exposure: 1.1,
   },
   {
-    hour: 12.5, // Dzuhur / Siang terik
-    zenith: '#0d3775',
-    mid: '#2867ab',
-    horizon: '#75a9db',
-    cloudColor: '#edf4ff',
-    cloudOpacity: 0.45,
+    hour: 9.5,
+    zenith: '#244a3f',
+    mid: '#547d6f',
+    horizon: '#c2cfc2',
+    cloudColor: '#f7f6f0',
+    cloudShadow: '#85948a',
+    cloudOpacity: 0.54,
     starVisibility: 0.0,
-    sunColor: '#fff9e6',
-    sunIntensity: 1.35,
-    keyColor: '#fff6e3',
-    keyIntensity: 3.0,
-    hemiSky: '#87bdff',
-    hemiGround: '#3d3427',
-    hemiIntensity: 1.22,
-    lanternIntensity: 1.0,
-    fogDensity: 0.011,
-    exposure: 1.15,
-  },
-  {
-    hour: 15.8, // Ashar / Sore keemasan
-    zenith: '#143266',
-    mid: '#44639e',
-    horizon: '#df9d56',
-    cloudColor: '#ffd49e',
-    cloudOpacity: 0.46,
-    starVisibility: 0.08,
-    sunColor: '#ffcb77',
-    sunIntensity: 1.15,
-    keyColor: '#ffc885',
-    keyIntensity: 2.55,
-    hemiSky: '#758fc7',
-    hemiGround: '#38261a',
-    hemiIntensity: 1.08,
-    lanternIntensity: 2.0,
-    fogDensity: 0.013,
+    sunColor: '#fff6e0',
+    sunIntensity: 1.2,
+    keyColor: '#fff0d6',
+    keyIntensity: 2.75,
+    hemiSky: '#9eb8a8',
+    hemiGround: '#3d342a',
+    hemiIntensity: 1.16,
+    lanternIntensity: 0.6,
+    fogDensity: 0.0085,
     exposure: 1.12,
   },
   {
-    hour: 18.0, // Maghrib / Senja
-    zenith: '#141136',
-    mid: '#5c2c5c',
-    horizon: '#e06938',
-    cloudColor: '#f28b5e',
-    cloudOpacity: 0.42,
-    starVisibility: 0.55,
-    sunColor: '#ff7d45',
+    hour: 12.5,
+    zenith: '#21463c',
+    mid: '#4e7568',
+    horizon: '#c9d4c7',
+    cloudColor: '#faf8f2',
+    cloudShadow: '#839187',
+    cloudOpacity: 0.56,
+    starVisibility: 0.0,
+    sunColor: '#fff9ea',
+    sunIntensity: 1.25,
+    keyColor: '#fff4e3',
+    keyIntensity: 2.95,
+    hemiSky: '#a4bfb0',
+    hemiGround: '#42392d',
+    hemiIntensity: 1.2,
+    lanternIntensity: 0.45,
+    fogDensity: 0.0085,
+    exposure: 1.12,
+  },
+  {
+    hour: 15.8,
+    zenith: '#2c3d38',
+    mid: '#68695e',
+    horizon: '#d4a679',
+    cloudColor: '#f2d9b8',
+    cloudShadow: '#6d6960',
+    cloudOpacity: 0.58,
+    starVisibility: 0.05,
+    sunColor: '#ffd499',
+    sunIntensity: 1.12,
+    keyColor: '#ffd099',
+    keyIntensity: 2.45,
+    hemiSky: '#9e9784',
+    hemiGround: '#3b2d20',
+    hemiIntensity: 1.04,
+    lanternIntensity: 1.6,
+    fogDensity: 0.0095,
+    exposure: 1.09,
+  },
+  {
+    hour: 18.0,
+    zenith: '#1a161b',
+    mid: '#523438',
+    horizon: '#c9744d',
+    cloudColor: '#e89b72',
+    cloudShadow: '#3c2d30',
+    cloudOpacity: 0.6,
+    starVisibility: 0.52,
+    sunColor: '#ff9e66',
     sunIntensity: 0.95,
-    keyColor: '#ff9657',
-    keyIntensity: 2.35,
-    hemiSky: '#6a4b8c',
-    hemiGround: '#291510',
-    hemiIntensity: 0.96,
-    lanternIntensity: 4.1,
-    fogDensity: 0.015,
-    exposure: 1.13,
-  },
-  {
-    hour: 19.6, // Isya / Awal Malam
-    zenith: '#040c24',
-    mid: '#091d47',
-    horizon: '#122f66',
-    cloudColor: '#223e75',
-    cloudOpacity: 0.26,
-    starVisibility: 0.96,
-    sunColor: '#d4e4ff',
-    sunIntensity: 0.28,
-    keyColor: '#b3cbff',
-    keyIntensity: 1.9,
-    hemiSky: '#3965ad',
-    hemiGround: '#17110b',
-    hemiIntensity: 0.9,
-    lanternIntensity: 3.8,
-    fogDensity: 0.016,
-    exposure: 1.11,
-  },
-  {
-    hour: 24.0, // Wrap ke Tengah Malam
-    zenith: '#020716',
-    mid: '#061433',
-    horizon: '#0b2250',
-    cloudColor: '#1d3666',
-    cloudOpacity: 0.22,
-    starVisibility: 1.0,
-    sunColor: '#cfe2ff',
-    sunIntensity: 0.25,
-    keyColor: '#98baff',
-    keyIntensity: 1.65,
-    hemiSky: '#2e589e',
-    hemiGround: '#140f0a',
-    hemiIntensity: 0.85,
-    lanternIntensity: 3.8,
-    fogDensity: 0.016,
+    keyColor: '#ffa86e',
+    keyIntensity: 2.05,
+    hemiSky: '#755354',
+    hemiGround: '#291a12',
+    hemiIntensity: 0.92,
+    lanternIntensity: 3.6,
+    fogDensity: 0.011,
     exposure: 1.1,
+  },
+  {
+    hour: 19.6,
+    zenith: '#06110d',
+    mid: '#0c2219',
+    horizon: '#17362a',
+    cloudColor: '#29453a',
+    cloudShadow: '#0d1a15',
+    cloudOpacity: 0.44,
+    starVisibility: 0.95,
+    sunColor: '#efe6cf',
+    sunIntensity: 0.45,
+    keyColor: '#d9d2bc',
+    keyIntensity: 1.5,
+    hemiSky: '#376150',
+    hemiGround: '#1a1510',
+    hemiIntensity: 0.84,
+    lanternIntensity: 3.5,
+    fogDensity: 0.011,
+    exposure: 1.08,
+  },
+  {
+    hour: 24.0,
+    zenith: '#040d0a',
+    mid: '#091b14',
+    horizon: '#122b21',
+    cloudColor: '#233b32',
+    cloudShadow: '#0b1612',
+    cloudOpacity: 0.42,
+    starVisibility: 1.0,
+    sunColor: '#efe6cf',
+    sunIntensity: 0.45,
+    keyColor: '#d4ceb8',
+    keyIntensity: 1.38,
+    hemiSky: '#2e5243',
+    hemiGround: '#1a1510',
+    hemiIntensity: 0.82,
+    lanternIntensity: 3.4,
+    fogDensity: 0.011,
+    exposure: 1.08,
   },
 ];
 
-// Scratch colors for zero-GC sampling
 const _cA = new THREE.Color();
 const _cB = new THREE.Color();
 
@@ -238,24 +249,25 @@ export function getPhaseLabelForHour(hour: number): string {
 
 export function createEmptySkyState(): SkyKeyframeState {
   return {
-    zenith: new THREE.Color('#040c24'),
-    mid: new THREE.Color('#091d47'),
-    horizon: new THREE.Color('#122f66'),
-    cloudColor: new THREE.Color('#223e75'),
-    cloudOpacity: 0.25,
-    starVisibility: 1.0,
-    sunElevation: -0.3,
+    zenith: new THREE.Color('#06110d'),
+    mid: new THREE.Color('#0c2219'),
+    horizon: new THREE.Color('#17362a'),
+    cloudColor: new THREE.Color('#29453a'),
+    cloudShadow: new THREE.Color('#0d1a15'),
+    cloudOpacity: 0.44,
+    starVisibility: 0.95,
+    sunElevation: 0.3,
     sunAzimuth: 0,
-    sunColor: new THREE.Color('#d4e4ff'),
-    sunIntensity: 0.3,
-    keyColor: new THREE.Color('#ffd994'),
-    keyIntensity: 2.1,
-    hemiSky: new THREE.Color('#3b6cb8'),
-    hemiGround: new THREE.Color('#1a120a'),
-    hemiIntensity: 0.95,
-    lanternIntensity: 3.6,
-    fogDensity: 0.016,
-    exposure: 1.12,
+    sunColor: new THREE.Color('#efe6cf'),
+    sunIntensity: 0.45,
+    keyColor: new THREE.Color('#d9d2bc'),
+    keyIntensity: 1.5,
+    hemiSky: new THREE.Color('#376150'),
+    hemiGround: new THREE.Color('#1a1510'),
+    hemiIntensity: 0.84,
+    lanternIntensity: 3.5,
+    fogDensity: 0.011,
+    exposure: 1.08,
     phaseLabel: 'Malam / Isya',
   };
 }
@@ -275,13 +287,13 @@ export function sampleSkyStateAtHour(hourDecimal: number, out: SkyKeyframeState)
 
   const span = Math.max(0.001, kfB.hour - kfA.hour);
   const rawT = (h - kfA.hour) / span;
-  // Smoothstep for organic twilight transitions
   const t = rawT * rawT * (3 - 2 * rawT);
 
   lerpHex(kfA.zenith, kfB.zenith, t, out.zenith);
   lerpHex(kfA.mid, kfB.mid, t, out.mid);
   lerpHex(kfA.horizon, kfB.horizon, t, out.horizon);
   lerpHex(kfA.cloudColor, kfB.cloudColor, t, out.cloudColor);
+  lerpHex(kfA.cloudShadow, kfB.cloudShadow, t, out.cloudShadow);
   lerpHex(kfA.sunColor, kfB.sunColor, t, out.sunColor);
   lerpHex(kfA.keyColor, kfB.keyColor, t, out.keyColor);
   lerpHex(kfA.hemiSky, kfB.hemiSky, t, out.hemiSky);
@@ -296,18 +308,17 @@ export function sampleSkyStateAtHour(hourDecimal: number, out: SkyKeyframeState)
   out.fogDensity = THREE.MathUtils.lerp(kfA.fogDensity, kfB.fogDensity, t);
   out.exposure = THREE.MathUtils.lerp(kfA.exposure, kfB.exposure, t);
 
-  // Celestial arc: Sun rises ~05:45 in East (-X), peaks ~12:00 overhead, sets ~18:00 in West (+X).
-  // At night, the Moon arcs gently across the back sky.
-  const dayAngle = ((h - 6.0) / 12.0) * Math.PI; // 0 at 06:00, PI/2 at 12:00, PI at 18:00
+  const dayAngle = ((h - 5.5) / 13.0) * Math.PI;
   if (h >= 5.2 && h <= 18.8) {
-    out.sunElevation = Math.sin(THREE.MathUtils.clamp(dayAngle, 0.04, Math.PI - 0.04));
-    out.sunAzimuth = THREE.MathUtils.lerp(-1.25, 1.25, (h - 5.2) / 13.6);
+    // East (+X right) at sunrise -> apex above dome at Dzuhur -> West (-X left) at sunset
+    const dayProgress = THREE.MathUtils.clamp((h - 5.2) / 13.6, 0, 1);
+    out.sunElevation = 0.08 + Math.sin(THREE.MathUtils.clamp(dayAngle, 0.04, Math.PI - 0.04)) * 0.88;
+    out.sunAzimuth = THREE.MathUtils.lerp(0.68, -0.68, dayProgress);
   } else {
-    // Moon arc during night
     const nightHour = h < 5.2 ? h + 24 : h;
-    const nightProgress = (nightHour - 18.8) / 10.4;
-    out.sunElevation = 0.25 + Math.sin(nightProgress * Math.PI) * 0.48;
-    out.sunAzimuth = THREE.MathUtils.lerp(-0.95, 0.95, nightProgress);
+    const nightProgress = THREE.MathUtils.clamp((nightHour - 18.8) / 10.4, 0, 1);
+    out.sunElevation = 0.18 + Math.sin(nightProgress * Math.PI) * 0.62;
+    out.sunAzimuth = THREE.MathUtils.lerp(0.55, -0.55, nightProgress);
   }
 
   out.phaseLabel = getPhaseLabelForHour(h);
@@ -321,19 +332,20 @@ export interface AnimatedSkyDomeRig {
 }
 
 export function createAnimatedSkyDome(): AnimatedSkyDomeRig {
-  const geo = new THREE.SphereGeometry(95, 48, 32);
+  const geo = new THREE.SphereGeometry(110, 48, 32);
 
   const uniforms = {
     uTime: { value: 0 },
-    uZenithColor: { value: new THREE.Color('#040c24') },
-    uMidColor: { value: new THREE.Color('#091d47') },
-    uHorizonColor: { value: new THREE.Color('#122f66') },
-    uCloudColor: { value: new THREE.Color('#223e75') },
-    uCloudOpacity: { value: 0.25 },
-    uStarVisibility: { value: 1.0 },
+    uZenithColor: { value: new THREE.Color('#06110d') },
+    uMidColor: { value: new THREE.Color('#0c2219') },
+    uHorizonColor: { value: new THREE.Color('#17362a') },
+    uCloudColor: { value: new THREE.Color('#29453a') },
+    uCloudShadow: { value: new THREE.Color('#0d1a15') },
+    uCloudOpacity: { value: 0.44 },
+    uStarVisibility: { value: 0.95 },
     uCelestialDir: { value: new THREE.Vector3(0.2, 0.45, -0.87).normalize() },
-    uCelestialColor: { value: new THREE.Color('#d4e4ff') },
-    uCelestialIntensity: { value: 0.3 },
+    uCelestialColor: { value: new THREE.Color('#efe6cf') },
+    uCelestialIntensity: { value: 0.45 },
   };
 
   const material = new THREE.ShaderMaterial({
@@ -355,6 +367,7 @@ export function createAnimatedSkyDome(): AnimatedSkyDomeRig {
       uniform vec3 uMidColor;
       uniform vec3 uHorizonColor;
       uniform vec3 uCloudColor;
+      uniform vec3 uCloudShadow;
       uniform float uCloudOpacity;
       uniform float uStarVisibility;
       uniform vec3 uCelestialDir;
@@ -383,9 +396,10 @@ export function createAnimatedSkyDome(): AnimatedSkyDomeRig {
       float fbm(vec2 p) {
         float val = 0.0;
         float amp = 0.5;
-        for (int i = 0; i < 4; i++) {
+        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 5; i++) {
           val += amp * noise(p);
-          p *= 2.04;
+          p = rot * p * 2.03;
           amp *= 0.5;
         }
         return val;
@@ -395,36 +409,60 @@ export function createAnimatedSkyDome(): AnimatedSkyDomeRig {
         vec3 dir = normalize(vWorldDir);
         float h = clamp(dir.y, 0.0, 1.0);
 
-        // 3-stop atmospheric sky dome gradient
-        vec3 lowerGrad = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.26, h));
-        vec3 skyColor = mix(lowerGrad, uZenithColor, smoothstep(0.22, 0.85, h));
+        // Physically grounded Rayleigh atmospheric sky dome gradient
+        vec3 lowerGrad = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.24, h));
+        vec3 skyColor = mix(lowerGrad, uZenithColor, smoothstep(0.18, 0.82, h));
 
-        // Celestial sun / moon disc + atmospheric scattering corona
-        float sunDot = max(dot(dir, normalize(uCelestialDir)), 0.0);
-        float corona = pow(sunDot, 10.0) * 0.42 * uCelestialIntensity;
-        float disc = smoothstep(0.9965, 0.9988, sunDot) * 1.15 * uCelestialIntensity;
-        skyColor += uCelestialColor * (corona + disc);
+        // Subtle Mie horizon scattering haze
+        float horizonMist = pow(1.0 - h, 4.5);
+        skyColor = mix(skyColor, uHorizonColor * 1.08, horizonMist * 0.45);
 
-        // Drifting procedural clouds projected onto sky hemisphere
-        if (dir.y > 0.02) {
-          vec2 cloudUv = dir.xz / (dir.y + 0.18);
-          vec2 driftA = cloudUv * 0.65 + vec2(uTime * 0.014, uTime * 0.005);
-          vec2 driftB = cloudUv * 1.25 - vec2(uTime * 0.009, -uTime * 0.004);
-          float n = fbm(driftA) * 0.65 + fbm(driftB) * 0.35;
-          float cloudMask = smoothstep(0.46, 0.78, n) * smoothstep(0.02, 0.22, dir.y);
-          // Warm rim tint near sun/moon
-          vec3 litCloud = mix(uCloudColor, uCloudColor + uCelestialColor * 0.35, pow(sunDot, 4.0) * 0.65);
-          skyColor = mix(skyColor, litCloud, cloudMask * uCloudOpacity);
+        // Realistic celestial sun/moon glow + crisp optical disc
+        vec3 cDir = normalize(uCelestialDir);
+        float sunDot = max(dot(dir, cDir), 0.0);
+        float mieGlow = pow(sunDot, 9.0) * 0.36 + pow(sunDot, 48.0) * 0.55;
+        float disc = smoothstep(0.9985, 0.9994, sunDot) * 2.1;
+
+        // Multi-octave 3D-shaded cumulus & high cirrus cloud deck
+        float cloudAlpha = 0.0;
+        vec3 shadedCloud = uCloudColor;
+        if (dir.y > 0.01) {
+          vec2 cloudUv = dir.xz / (dir.y + 0.14);
+          vec2 wind = vec2(uTime * 0.022, uTime * 0.006);
+          vec2 samplePos = cloudUv * 0.54 + wind;
+          float baseDensity = fbm(samplePos) * 0.68 + fbm(cloudUv * 1.25 - wind * 0.6) * 0.32;
+
+          // Directional cloud self-shadowing toward celestial light
+          vec2 lightStep = normalize(cDir.xz + vec2(0.001, 0.001)) * 0.085;
+          float litDensity = fbm(samplePos + lightStep) * 0.68 + fbm((cloudUv + lightStep) * 1.25 - wind * 0.6) * 0.32;
+          float cloudDepth = clamp((baseDensity - litDensity) * 3.2 + 0.55, 0.0, 1.0);
+
+          float cloudMask = smoothstep(0.47, 0.76, baseDensity) * smoothstep(0.01, 0.16, dir.y);
+          shadedCloud = mix(uCloudShadow, uCloudColor, cloudDepth);
+          // Warm silver-lining forward scatter near the sun/moon
+          shadedCloud += uCelestialColor * pow(sunDot, 6.0) * 0.48 * cloudDepth;
+          cloudAlpha = cloudMask * uCloudOpacity;
         }
 
-        // Subtle twinkling procedural stars at night/dawn/dusk
+        // Solar disc sits behind clouds while Mie atmospheric glow diffuses through
+        float discVisibility = 1.0 - cloudAlpha * 0.85;
+        skyColor += uCelestialColor * (mieGlow + disc * discVisibility) * uCelestialIntensity;
+        skyColor = mix(skyColor, shadedCloud, cloudAlpha);
+
+        // Crisp pinpoint optical stars (sub-cell distance radial falloff, never boxy squares)
         if (uStarVisibility > 0.02 && dir.y > 0.06) {
-          vec2 starGrid = floor((dir.xz / (dir.y + 0.35)) * 110.0);
-          float starSeed = hash21(starGrid);
-          if (starSeed > 0.986) {
-            float twinkle = 0.55 + 0.45 * sin(uTime * (1.8 + starSeed * 3.5) + starSeed * 62.0);
-            float heightFade = smoothstep(0.06, 0.38, dir.y);
-            skyColor += vec3(0.98, 0.92, 0.75) * twinkle * heightFade * uStarVisibility * 0.75;
+          vec2 st = (dir.xz / (dir.y + 0.35)) * 68.0;
+          vec2 cell = floor(st);
+          vec2 f = fract(st) - 0.5;
+          float starSeed = hash21(cell);
+          if (starSeed > 0.968) {
+            vec2 offset = vec2(hash21(cell + 13.1), hash21(cell + 29.7)) - 0.5;
+            float d = length(f - offset * 0.65);
+            float pointSize = mix(0.09, 0.16, fract(starSeed * 43.0));
+            float starDisc = smoothstep(pointSize, 0.0, d);
+            float twinkle = 0.7 + 0.3 * sin(uTime * (1.8 + starSeed * 3.0) + starSeed * 57.0);
+            float heightFade = smoothstep(0.06, 0.32, dir.y);
+            skyColor += vec3(0.96, 0.95, 0.88) * starDisc * twinkle * heightFade * uStarVisibility * 0.85;
           }
         }
 
@@ -444,12 +482,14 @@ export function createAnimatedSkyDome(): AnimatedSkyDomeRig {
       uniforms.uMidColor.value.copy(state.mid);
       uniforms.uHorizonColor.value.copy(state.horizon);
       uniforms.uCloudColor.value.copy(state.cloudColor);
+      uniforms.uCloudShadow.value.copy(state.cloudShadow);
       uniforms.uCloudOpacity.value = state.cloudOpacity;
       uniforms.uStarVisibility.value = state.starVisibility;
       uniforms.uCelestialColor.value.copy(state.sunColor);
       uniforms.uCelestialIntensity.value = state.sunIntensity;
 
-      const elevAngle = state.sunElevation * (Math.PI * 0.44);
+      // Keep scenic celestial altitude within visible sky dome framing (approx 5° to 23° elevation)
+      const elevAngle = THREE.MathUtils.lerp(0.08, 0.39, THREE.MathUtils.clamp(state.sunElevation, 0, 1));
       const cosE = Math.cos(elevAngle);
       uniforms.uCelestialDir.value
         .set(

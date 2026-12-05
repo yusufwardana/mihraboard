@@ -22,7 +22,7 @@
     margin: 0;
     padding: 0;
     font-family: var(--font-sans);
-    background-color: #030b1e;
+    background-color: #06110d;
     color: #f8fafc;
   }
 
@@ -441,34 +441,61 @@
    ========================================================================== */
 
 .tv-card-frame {
-  background: linear-gradient(180deg, rgba(8, 22, 54, 0.9) 0%, rgba(5, 14, 38, 0.94) 100%);
+  background: linear-gradient(180deg, rgba(9, 25, 19, 0.9) 0%, rgba(5, 15, 11, 0.94) 100%);
   border: 1px solid rgba(217, 172, 74, 0.58);
   box-shadow:
     inset 0 1px 0 rgba(255, 228, 150, 0.22),
     inset 0 -1px 0 rgba(255, 210, 110, 0.14),
-    0 12px 32px rgba(0, 4, 18, 0.65);
+    0 12px 32px rgba(0, 8, 5, 0.65);
 }
 
 .tv-subcard-frame {
-  background: linear-gradient(180deg, rgba(8, 23, 56, 0.88) 0%, rgba(4, 14, 36, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(10, 27, 20, 0.88) 0%, rgba(5, 16, 12, 0.93) 100%);
   border: 1px solid rgba(208, 165, 72, 0.52);
   box-shadow:
     inset 0 1px 0 rgba(255, 225, 140, 0.18),
-    0 8px 24px rgba(0, 4, 18, 0.5);
+    0 8px 24px rgba(0, 8, 5, 0.5);
 }
 
 .tv-prayer-row {
-  background: linear-gradient(90deg, rgba(13, 35, 79, 0.72) 0%, rgba(16, 42, 92, 0.56) 50%, rgba(13, 35, 79, 0.72) 100%);
-  border: 1px solid rgba(64, 108, 184, 0.25);
+  background: linear-gradient(90deg, rgba(14, 38, 29, 0.72) 0%, rgba(19, 49, 38, 0.56) 50%, rgba(14, 38, 29, 0.72) 100%);
+  border: 1px solid rgba(92, 145, 118, 0.26);
 }
 
 .tv-prayer-row-active {
-  background: linear-gradient(90deg, rgba(140, 96, 18, 0.86) 0%, rgba(212, 160, 52, 0.74) 48%, rgba(145, 100, 20, 0.86) 100%);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(140, 96, 18, 0.88) 0%, rgba(212, 160, 52, 0.76) 48%, rgba(145, 100, 20, 0.88) 100%);
   border: 1.5px solid #f6d57a;
   box-shadow:
     0 0 24px rgba(244, 198, 84, 0.42),
     inset 0 1px 0 rgba(255, 244, 196, 0.48),
     inset 0 -1px 0 rgba(166, 110, 12, 0.6);
+}
+
+.tv-prayer-row-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(255, 244, 196, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%);
+  animation: gold-sheen-sweep 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes gold-sheen-sweep {
+  0%, 35% {
+    transform: translateX(-140%);
+  }
+  75%, 100% {
+    transform: translateX(340%);
+  }
 }
 
 .tv-gold-pill {
@@ -479,7 +506,7 @@
 }
 
 .tv-status-pill {
-  background: linear-gradient(180deg, rgba(10, 27, 64, 0.88) 0%, rgba(6, 18, 46, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(11, 29, 22, 0.9) 0%, rgba(6, 18, 13, 0.94) 100%);
   border: 1px solid rgba(208, 165, 72, 0.55);
   box-shadow: inset 0 1px 0 rgba(255, 232, 160, 0.14);
 }
@@ -496,42 +523,80 @@
 .animate-ticker {
   display: inline-flex;
   white-space: nowrap;
-  animation: ticker-scroll 28s linear infinite;
+  animation: ticker-scroll 22s linear infinite;
+  will-change: transform;
 }
 
 @keyframes lantern-sway {
   0%, 100% {
-    transform: rotate(-1.6deg);
+    transform: rotate(-3.2deg);
   }
   50% {
-    transform: rotate(1.6deg);
+    transform: rotate(3.2deg);
   }
 }
 
 .animate-lantern {
   transform-origin: top center;
-  animation: lantern-sway 5.5s ease-in-out infinite;
+  animation: lantern-sway 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-float-gentle {
+  animation: float-gentle 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes mote-rise {
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-130px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-mote-rise {
+  animation: mote-rise 6.5s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 @keyframes mihrab-halo-pulse {
   0%, 100% {
-    opacity: 0.55;
-    transform: scale(0.96);
+    opacity: 0.52;
+    transform: scale(0.95);
   }
   50% {
-    opacity: 0.95;
-    transform: scale(1.05);
+    opacity: 1;
+    transform: scale(1.06);
   }
 }
 
 @keyframes mihrab-arch-pulse {
   0%, 100% {
-    opacity: 0.86;
+    opacity: 0.85;
     filter: drop-shadow(0 0 8px rgba(244, 198, 84, 0.22));
   }
   50% {
     opacity: 1;
-    filter: drop-shadow(0 0 18px rgba(246, 210, 108, 0.52));
+    filter: drop-shadow(0 0 20px rgba(246, 210, 108, 0.58));
   }
 }
 
@@ -541,29 +606,32 @@
     filter: drop-shadow(0 0 8px rgba(244, 198, 84, 0.28));
   }
   50% {
-    transform: scale(1.022);
-    filter: drop-shadow(0 0 16px rgba(248, 214, 114, 0.58));
+    transform: scale(1.028);
+    filter: drop-shadow(0 0 18px rgba(248, 214, 114, 0.65));
   }
 }
 
 .animate-mihrab-halo {
-  animation: mihrab-halo-pulse 4.8s ease-in-out infinite;
+  animation: mihrab-halo-pulse 4.4s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 .animate-mihrab-arch {
-  animation: mihrab-arch-pulse 5.6s ease-in-out infinite;
+  animation: mihrab-arch-pulse 5.2s ease-in-out infinite;
   will-change: opacity, filter;
 }
 
 .animate-mihrab-badge {
-  animation: mihrab-badge-pulse 4.8s ease-in-out infinite;
+  animation: mihrab-badge-pulse 4.4s ease-in-out infinite;
   will-change: transform, filter;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tv-prayer-row-active::after,
   .animate-ticker,
   .animate-lantern,
+  .animate-float-gentle,
+  .animate-mote-rise,
   .animate-mihrab-halo,
   .animate-mihrab-arch,
   .animate-mihrab-badge {

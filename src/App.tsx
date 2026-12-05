@@ -30,6 +30,14 @@ const PRESET_PHASE_LABELS: Record<Exclude<LightingPresetKey, 'auto'>, string> = 
   malam: 'Malam / Isya',
 };
 
+const PRESET_HOUR_VALUES: Record<Exclude<LightingPresetKey, 'auto'>, number> = {
+  subuh: 4.55,
+  dzuhur: 12.25,
+  ashar: 15.65,
+  maghrib: 18.0,
+  malam: 21.2,
+};
+
 export default function App() {
   const [config, setConfig] = useState<BoardConfig>(() => {
     try {
@@ -52,6 +60,7 @@ export default function App() {
   const [viewMode, setViewMode] = useState<'board' | 'scene3d'>('board');
   const [cameraPreset, setCameraPreset] = useState<CameraPresetKey>('facade');
   const [lightingMood, setLightingMood] = useState<LightingPresetKey>('auto');
+  const [manualSunHour, setManualSunHour] = useState<number | null>(null);
   const [autoRotate3D, setAutoRotate3D] = useState(false);
   const [dockCollapsed, setDockCollapsed] = useState(false);
 
@@ -127,10 +136,20 @@ export default function App() {
     () => timeParts.hours + timeParts.minutes / 60 + timeParts.seconds / 3600,
     [timeParts]
   );
+  const activeSunHour =
+    manualSunHour !== null
+      ? manualSunHour
+      : lightingMood === 'auto'
+        ? timeOfDayHour
+        : PRESET_HOUR_VALUES[lightingMood];
+  const effectiveLightingMood: LightingPresetKey =
+    manualSunHour !== null ? 'auto' : lightingMood;
   const activeSkyPhaseLabel =
-    lightingMood === 'auto'
-      ? getPhaseLabelForHour(timeOfDayHour)
-      : PRESET_PHASE_LABELS[lightingMood];
+    manualSunHour !== null
+      ? getPhaseLabelForHour(manualSunHour)
+      : lightingMood === 'auto'
+        ? getPhaseLabelForHour(timeOfDayHour)
+        : PRESET_PHASE_LABELS[lightingMood];
 
   const nextPrayerInfo = useMemo(
     () => getNextPrayerInfo(timeParts, config),
@@ -152,26 +171,26 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-dvh lg:h-dvh w-full bg-[#030B1E] select-none lg:overflow-hidden">
+    <div className="relative min-h-dvh lg:h-dvh w-full bg-[#06110D] select-none lg:overflow-hidden">
       {/* Persistent Full-Bleed Three.js 3D Mosque Sanctuary + Time-Aware Animated Sky */}
       <MosqueCanvas3D
         cameraPreset={cameraPreset}
-        lightingMood={lightingMood}
-        timeOfDayHour={timeOfDayHour}
+        lightingMood={effectiveLightingMood}
+        timeOfDayHour={activeSunHour}
         autoRotate={autoRotate3D}
         interactive={viewMode === 'scene3d'}
       />
 
       {viewMode === 'board' ? (
         <>
-          {/* Translucent Sapphire Vignette & Skyline Overlay */}
+          {/* Translucent Emerald-Obsidian Vignette Overlay */}
           <BackgroundMosqueScene />
 
           {/* Subtle hover-only settings trigger in top-right corner */}
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="fixed top-2 right-2 z-30 p-2 rounded-full bg-[#0A1A3C]/85 border border-[#D9AC4A]/40 text-[#F4C960] opacity-0 hover:opacity-100 focus:opacity-100 transition-opacity duration-200 cursor-pointer"
+            className="fixed top-2 right-2 z-30 p-2 rounded-full bg-[#0B1E17]/88 border border-[#D9AC4A]/40 text-[#F4C960] opacity-0 hover:opacity-100 focus:opacity-100 transition-opacity duration-200 cursor-pointer"
             title="Pengaturan Papan TV (Shortcut: S)"
             aria-label="Pengaturan Papan TV"
           >
@@ -217,7 +236,13 @@ export default function App() {
           cameraPreset={cameraPreset}
           onSelectCamera={setCameraPreset}
           lightingMood={lightingMood}
-          onSelectLighting={setLightingMood}
+          onSelectLighting={(mood) => {
+            setManualSunHour(null);
+            setLightingMood(mood);
+          }}
+          sunHour={activeSunHour}
+          manualSunHourActive={manualSunHour !== null}
+          onChangeSunHour={(hour) => setManualSunHour(hour)}
           autoRotate={autoRotate3D}
           onToggleAutoRotate={() => setAutoRotate3D((prev) => !prev)}
           onExit3D={() => setViewMode('board')}

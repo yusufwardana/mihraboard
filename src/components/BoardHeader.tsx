@@ -28,15 +28,15 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({
             <span className="tv-fs-brand-title text-[#F3C860] font-bold tracking-[0.06em] uppercase whitespace-nowrap">
               MIHRAB CONNECT
             </span>
-            <span className="tv-fs-brand-sub text-[#D4DCEB] font-semibold tracking-[0.44em] uppercase mt-0.5 whitespace-nowrap">
+            <span className="tv-fs-brand-sub text-[#D9E2DC] font-semibold tracking-[0.44em] uppercase mt-0.5 whitespace-nowrap">
               BOARD
             </span>
           </div>
         </div>
 
         {/* Center Zone: Mosque Name, Diamond Divider, Address */}
-        <div className="flex flex-col items-center text-center px-2 min-w-0">
-          <h1 className="tv-fs-mosque-title font-serif-display font-semibold text-white leading-tight tracking-[0.01em] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] text-balance">
+        <div className="flex flex-col items-center text-center px-2 min-w-0 text-[16.5px]">
+          <h1 className="text-[27.5731px] font-serif-display font-semibold text-white leading-tight tracking-[0.01em] drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] text-balance">
             {config.mosqueName}
           </h1>
           <GoldDiamondDivider className="w-56 lg:w-72 my-1.5" />
@@ -61,13 +61,13 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({
                 :{timeParts.ss}
               </span>
             </div>
-            <p className="tv-fs-clock-date text-[#EEF3FA] font-semibold mt-1 whitespace-nowrap">
+            <p className="tv-fs-clock-date text-[#EEF4F0] font-semibold mt-1 whitespace-nowrap">
               {timeParts.formattedDate}
             </p>
             <p className="tv-fs-clock-date text-[#F2C96B] font-semibold leading-tight mt-0.5 whitespace-nowrap">
               {config.hijriDateLabel}
             </p>
-            <p className="tv-fs-clock-note text-[#A8B7D0] italic mt-0.5 group-hover:text-[#F2C96B] transition-colors whitespace-nowrap">
+            <p className="tv-fs-clock-note text-[#A8BCB1] italic mt-0.5 group-hover:text-[#F2C96B] transition-colors whitespace-nowrap">
               {config.hijriSourceNote}
             </p>
           </div>
@@ -106,7 +106,7 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({
         <button
           type="button"
           onClick={onEnter3DMode}
-          className="tv-status-pill tv-fs-status-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 tracking-[0.04em] uppercase whitespace-nowrap hover:border-[#F6D57A] hover:bg-[#10295E] transition-colors cursor-pointer"
+          className="tv-status-pill tv-fs-status-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 tracking-[0.04em] uppercase whitespace-nowrap hover:border-[#F6D57A] hover:bg-[#103024] transition-colors cursor-pointer"
           title="Jelajahi Arsitektur Masjid 3D (Shortcut: 3)"
         >
           <Box className="w-[1.05em] h-[1.05em] text-[#F3C860] shrink-0" />

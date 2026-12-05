@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
-  createCourtyardPillarsInstanced,
+  createFloatingMotesInstanced,
   createMosqueMaterials,
   createMosqueSanctuaryRig,
+  createSanctuaryCypressesInstanced,
   createStarfieldInstanced,
 } from './mosqueModels';
 import { createProceduralTextureSet } from './proceduralTextures';
@@ -23,10 +24,10 @@ interface CameraPreset {
 }
 
 const CAMERA_PRESETS: Record<CameraPresetKey, CameraPreset> = {
-  facade: { pos: [0, 6.2, 19.5], target: [0, 3.6, 0] },
-  mihrab: { pos: [0.4, 3.2, 10.6], target: [0, 2.7, 4.2] },
-  dome: { pos: [8.8, 9.8, 12.2], target: [0, 6.5, 0] },
-  aerial: { pos: [14.5, 16.5, 16.5], target: [0, 2.8, 0] },
+  facade: { pos: [0, 4.9, 24.4], target: [0, 5.2, 0] },
+  mihrab: { pos: [0.3, 3.3, 11.4], target: [0, 3.0, 4.8] },
+  dome: { pos: [10.4, 11.2, 13.8], target: [0, 7.6, 0] },
+  aerial: { pos: [16.5, 17.5, 18.5], target: [0, 3.2, 0] },
 };
 
 const PRESET_HOURS: Record<Exclude<LightingPresetKey, 'auto'>, number> = {
@@ -81,7 +82,7 @@ export function mountMosqueScene(
   scene.background = _skyState.horizon.clone();
   scene.fog = new THREE.FogExp2(_skyState.horizon.getHex(), _skyState.fogDensity);
 
-  const camera = new THREE.PerspectiveCamera(42, width / height, 0.25, 200);
+  const camera = new THREE.PerspectiveCamera(44, width / height, 0.25, 220);
   camera.position.set(...CAMERA_PRESETS.facade.pos);
 
   let renderer: THREE.WebGLRenderer;
@@ -119,6 +120,7 @@ export function mountMosqueScene(
   const roomEnv = new RoomEnvironment();
   const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
   scene.environment = envTarget.texture;
+  scene.environmentIntensity = 0.72;
   roomEnv.dispose();
   pmremGenerator.dispose();
 
@@ -126,42 +128,45 @@ export function mountMosqueScene(
   const skyDome = createAnimatedSkyDome();
   scene.add(skyDome.mesh);
 
-  // Procedural textures & materials
+  // Procedural PBR textures & architectural materials
   const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
   const textures = createProceduralTextureSet(maxAnisotropy);
   const materials = createMosqueMaterials(textures);
 
-  // Courtyard Ground Plane
-  const groundGeo = new THREE.CircleGeometry(34, 64);
+  // Broad Granite Courtyard Ground fading naturally into horizon fog
+  const groundGeo = new THREE.CircleGeometry(95, 64);
   const groundMesh = new THREE.Mesh(groundGeo, materials.courtyardFloor);
   groundMesh.rotation.x = -Math.PI / 2;
   groundMesh.receiveShadow = true;
   scene.add(groundMesh);
 
-  // Composite Mosque Sanctuary Hero
+  // Composite Architectural Mosque Sanctuary Hero
   const sanctuary = createMosqueSanctuaryRig(materials, textures);
   scene.add(sanctuary.root);
 
-  // Instanced Perimeter Pillars & Sky Starfield
-  const pillars = createCourtyardPillarsInstanced();
-  scene.add(pillars.mesh);
+  // Perimeter Sanctuary Cypress Grove & Optical Starfield
+  const cypresses = createSanctuaryCypressesInstanced(materials.cypressFoliage);
+  scene.add(cypresses.mesh);
 
   const starfield = createStarfieldInstanced();
   const starMat = starfield.mesh.material as THREE.MeshBasicMaterial;
   starMat.transparent = true;
   scene.add(starfield.mesh);
 
-  // Studio Warm/Cool Lighting Rig synchronized with sky time-of-day
+  const floatingMotes = createFloatingMotesInstanced();
+  scene.add(floatingMotes.mesh);
+
+  // Studio Warm/Cool Architectural Lighting Rig synchronized with sky time-of-day
   const keyLight = new THREE.DirectionalLight(_skyState.keyColor, _skyState.keyIntensity);
   keyLight.castShadow = !isSoftwareGl;
   keyLight.shadow.mapSize.set(2048, 2048);
   keyLight.shadow.camera.near = 2;
-  keyLight.shadow.camera.far = 52;
-  keyLight.shadow.camera.left = -16;
-  keyLight.shadow.camera.right = 16;
-  keyLight.shadow.camera.top = 16;
-  keyLight.shadow.camera.bottom = -16;
-  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.camera.far = 65;
+  keyLight.shadow.camera.left = -20;
+  keyLight.shadow.camera.right = 20;
+  keyLight.shadow.camera.top = 20;
+  keyLight.shadow.camera.bottom = -20;
+  keyLight.shadow.bias = -0.0004;
   keyLight.shadow.normalBias = 0.02;
   scene.add(keyLight);
 
@@ -172,23 +177,31 @@ export function mountMosqueScene(
   );
   scene.add(hemiLight);
 
-  // Subtle rim light separating dome silhouette from horizon
-  const rimLight = new THREE.DirectionalLight('#6da8ff', 0.95);
-  rimLight.position.set(-14, 11, -16);
+  // Subtle warm-sage atmospheric rim light separating dome & minarets from sky
+  const rimLight = new THREE.DirectionalLight('#cfe0d4', 0.65);
+  rimLight.position.set(-16, 12, -18);
   scene.add(rimLight);
 
-  // Warm point light inside front Mihrab portal
-  const mihrabLight = new THREE.PointLight('#ffbf4a', _skyState.lanternIntensity, 18, 1.6);
-  mihrabLight.position.set(0, 3.2, 5.4);
-  scene.add(mihrabLight);
+  // Warm sanctuary portal light & subtle architectural facade uplights (active mainly dawn/dusk/night)
+  const portalLight = new THREE.PointLight('#ffc87a', _skyState.lanternIntensity, 16, 1.8);
+  portalLight.position.set(0, 3.6, 5.4);
+  scene.add(portalLight);
+
+  const leftUplight = new THREE.PointLight('#ffd296', 1.4, 18, 1.7);
+  leftUplight.position.set(-6.2, 1.2, 6.2);
+  scene.add(leftUplight);
+
+  const rightUplight = new THREE.PointLight('#ffd296', 1.4, 18, 1.7);
+  rightUplight.position.set(6.2, 1.2, 6.2);
+  scene.add(rightUplight);
 
   // OrbitControls with exponential damping (stationary by default)
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.set(...CAMERA_PRESETS.facade.target);
   controls.enableDamping = !isSoftwareGl;
   controls.dampingFactor = 0.06;
-  controls.minDistance = 6.5;
-  controls.maxDistance = 32;
+  controls.minDistance = 7.5;
+  controls.maxDistance = 36;
   controls.minPolarAngle = 0.18;
   controls.maxPolarAngle = Math.PI / 2 - 0.04;
   controls.autoRotate = false;
@@ -220,17 +233,28 @@ export function mountMosqueScene(
       scene.fog.density = _skyState.fogDensity;
     }
 
-    // Position directional sun/moon key light along celestial arc
-    const elevAngle = Math.max(0.22, _skyState.sunElevation * (Math.PI * 0.42));
-    const cosE = Math.cos(elevAngle);
-    const radius = 24;
+    // Position directional key light & celestial rim backlight in sync with sun azimuth/elevation
+    const skyElev = THREE.MathUtils.lerp(0.08, 0.39, THREE.MathUtils.clamp(_skyState.sunElevation, 0, 1));
+    const keyElev = Math.max(0.28, _skyState.sunElevation * (Math.PI * 0.38));
+    const cosKey = Math.cos(keyElev);
+    const radius = 28;
     keyLight.position.set(
-      Math.sin(_skyState.sunAzimuth) * cosE * radius,
-      Math.sin(elevAngle) * radius,
-      Math.max(6, Math.abs(Math.cos(_skyState.sunAzimuth)) * cosE * radius)
+      Math.sin(_skyState.sunAzimuth) * cosKey * radius,
+      Math.sin(keyElev) * radius,
+      Math.max(9, Math.abs(Math.cos(_skyState.sunAzimuth)) * cosKey * radius)
     );
     keyLight.color.copy(_skyState.keyColor);
     keyLight.intensity = _skyState.keyIntensity;
+
+    // Backlight aligned directly with the visible sun/moon disc behind the mosque (-Z)
+    const cosSky = Math.cos(skyElev);
+    rimLight.position.set(
+      Math.sin(_skyState.sunAzimuth) * cosSky * 28,
+      Math.sin(skyElev) * 28,
+      -Math.cos(_skyState.sunAzimuth) * cosSky * 28
+    );
+    rimLight.color.copy(_skyState.sunColor);
+    rimLight.intensity = 0.55 + _skyState.sunIntensity * 0.75;
 
     hemiLight.color.copy(_skyState.hemiSky);
     hemiLight.groundColor.copy(_skyState.hemiGround);
@@ -242,8 +266,14 @@ export function mountMosqueScene(
     starfield.mesh.visible = _skyState.starVisibility > 0.02;
     starMat.opacity = _skyState.starVisibility;
 
-    // Lantern glow core intensity responds to dusk/night vs daytime
-    materials.lanternCore.emissiveIntensity = 0.75 + _skyState.lanternIntensity * 0.42;
+    // Architectural interior windows & facade uplights glow naturally at dusk/night, soften in daylight
+    const nightWeight = THREE.MathUtils.clamp(_skyState.lanternIntensity / 3.5, 0.12, 1.0);
+    materials.lanternCore.emissiveIntensity = 0.45 + _skyState.lanternIntensity * 0.35;
+    materials.windowGlazing.emissiveIntensity = 0.15 + nightWeight * 0.95;
+
+    const uplightPower = nightWeight * 2.1;
+    leftUplight.intensity = uplightPower;
+    rightUplight.intensity = uplightPower;
   };
 
   applySkyToScene(0, currentSkyHour);
@@ -318,19 +348,20 @@ export function mountMosqueScene(
 
     applySkyToScene(elapsed, currentSkyHour);
 
-    // Gentle swaying of the front fanoos lanterns
+    // Gentle breeze swaying of the brass fanoos lanterns inside the pishtaq arch
     for (let i = 0; i < sanctuary.lanterns.length; i++) {
       const lantern = sanctuary.lanterns[i];
       lantern.rotation.z = Math.sin(elapsed * 1.4 + i * 1.2) * 0.045;
-      lantern.rotation.x = Math.cos(elapsed * 1.1 + i) * 0.025;
+      lantern.rotation.x = Math.cos(elapsed * 1.05 + i) * 0.025;
     }
 
-    // Subtle warm lantern breathing
-    mihrabLight.intensity =
-      _skyState.lanternIntensity * (0.94 + Math.sin(elapsed * 2.2) * 0.06);
+    // Subtle warm sanctuary lantern light breathing
+    portalLight.intensity =
+      _skyState.lanternIntensity * (0.9 + Math.sin(elapsed * 2.2) * 0.08);
 
-    // Very subtle celestial sky drift (stars only, mosque & minarets remain stationary)
-    starfield.mesh.rotation.y = elapsed * 0.006;
+    // Subtle atmospheric motes + gentle starfield drift (mosque & minarets stay stationary)
+    floatingMotes.update(elapsed, _skyState.starVisibility);
+    starfield.mesh.rotation.y = elapsed * 0.008;
 
     // Smooth exponential camera preset transition
     if (isTransitioningCamera) {
@@ -405,8 +436,9 @@ export function mountMosqueScene(
       controls.dispose();
       skyDome.dispose();
       sanctuary.dispose();
-      pillars.dispose();
+      cypresses.dispose();
       starfield.dispose();
+      floatingMotes.dispose();
       groundGeo.dispose();
       materials.dispose();
       textures.dispose();

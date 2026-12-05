@@ -142,8 +142,32 @@ export const InfoMasjidCard: React.FC<InfoMasjidCardProps> = ({
           </svg>
 
           <HangingLanternSVG className="animate-lantern pointer-events-none absolute top-0 left-3 lg:left-4 w-7 lg:w-8 h-20 lg:h-24" />
-          <HangingLanternSVG className="animate-lantern pointer-events-none absolute top-0 right-3 lg:right-4 w-7 lg:w-8 h-20 lg:h-24" />
+          <HangingLanternSVG
+            className="animate-lantern pointer-events-none absolute top-0 right-3 lg:right-4 w-7 lg:w-8 h-20 lg:h-24"
+          />
           <EmeraldMosqueSilhouette className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-[38%]" />
+
+          {/* Rising Golden Light Motes over Emerald Mosque */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            {[
+              { left: '18%', bottom: '18%', delay: '0s', dur: '6.2s' },
+              { left: '34%', bottom: '14%', delay: '1.4s', dur: '7.1s' },
+              { left: '50%', bottom: '20%', delay: '2.6s', dur: '5.8s' },
+              { left: '66%', bottom: '15%', delay: '0.8s', dur: '6.8s' },
+              { left: '82%', bottom: '19%', delay: '3.1s', dur: '6.4s' },
+            ].map((mote, i) => (
+              <span
+                key={i}
+                className="animate-mote-rise absolute w-1.5 h-1.5 rounded-full bg-[#FFE694] shadow-[0_0_8px_#FFD666]"
+                style={{
+                  left: mote.left,
+                  bottom: mote.bottom,
+                  animationDelay: mote.delay,
+                  animationDuration: mote.dur,
+                }}
+              />
+            ))}
+          </div>
 
           <div className="relative z-10 flex flex-col items-center -mt-4">
             <div className="tv-gold-pill tv-fs-info-pill px-[1.3em] py-[0.35em] rounded-full mb-3.5">

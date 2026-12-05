@@ -43,14 +43,14 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
               <stop offset="100%" stopColor="#8E6319" stopOpacity="0.15" />
             </linearGradient>
             <linearGradient id="archInnerBg" x1="340" y1="20" x2="340" y2="320" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#07193B" stopOpacity="0.62" />
-              <stop offset="65%" stopColor="#051332" stopOpacity="0.58" />
-              <stop offset="100%" stopColor="#040E26" stopOpacity="0.28" />
+              <stop offset="0%" stopColor="#082017" stopOpacity="0.64" />
+              <stop offset="65%" stopColor="#061710" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#04100B" stopOpacity="0.28" />
             </linearGradient>
             <radialGradient id="archApexHalo" cx="50%" cy="14%" r="45%">
               <stop offset="0%" stopColor="#F7CF68" stopOpacity="0.46" />
               <stop offset="55%" stopColor="#D9A136" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="#07193B" stopOpacity="0" />
+              <stop offset="100%" stopColor="#082017" stopOpacity="0" />
             </radialGradient>
             <filter id="goldArchGlow" x="-8%" y="-12%" width="116%" height="124%">
               <feGaussianBlur stdDeviation="4" result="blur" />
@@ -79,15 +79,15 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
 
           <path
             d="M210 300V220C210 175 275 142 340 116C405 142 470 175 470 220V300H210Z"
-            fill="#143A78"
-            fillOpacity="0.22"
+            fill="#143D2C"
+            fillOpacity="0.24"
           />
-          <rect x="170" y="160" width="16" height="140" fill="#143A78" fillOpacity="0.18" />
-          <rect x="494" y="160" width="16" height="140" fill="#143A78" fillOpacity="0.18" />
+          <rect x="170" y="160" width="16" height="140" fill="#143D2C" fillOpacity="0.18" />
+          <rect x="494" y="160" width="16" height="140" fill="#143D2C" fillOpacity="0.18" />
         </svg>
 
         {/* Top Pill Badge: MENUJU ADZAN */}
-        <div className="tv-fs-arch-badge animate-mihrab-badge relative z-10 -mt-2 mb-1.5 inline-flex items-center gap-[0.65em] px-[1.35em] py-[0.38em] rounded-full bg-[#0A1836]/95 border-[1.5px] border-[#F5CF6B]">
+        <div className="tv-fs-arch-badge animate-mihrab-badge relative z-10 -mt-2 mb-1.5 inline-flex items-center gap-[0.65em] px-[1.35em] py-[0.38em] rounded-full bg-[#091F16]/95 border-[1.5px] border-[#F5CF6B]">
           <MosqueDomeGlyph className="w-[1.35em] h-[1.35em] shrink-0" />
           <span className="text-[#F6D372] font-bold tracking-[0.09em] uppercase whitespace-nowrap">
             {nextPrayerInfo.phaseLabel}
@@ -147,7 +147,7 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
         {/* Left: Countdown Hari Besar (Ramadan) */}
         <div className="tv-subcard-cell tv-subcard-frame rounded-2xl p-3.5 lg:p-4 flex flex-col justify-between min-h-0">
           <div className="flex items-start gap-2.5">
-            <CrescentMoonIcon className="w-[2.9em] h-[2.9em] tv-fs-subcard-title shrink-0 -ml-1" />
+            <CrescentMoonIcon className="animate-float-gentle w-[2.9em] h-[2.9em] tv-fs-subcard-title shrink-0 -ml-1" />
             <div className="flex flex-col min-w-0">
               <span className="tv-fs-subcard-title text-[#E7EEF9] font-medium leading-snug">
                 {config.bigDayTitle}
@@ -157,7 +157,7 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
               </span>
             </div>
           </div>
-          <p className="tv-fs-subcard-body text-[#CFD9EA] leading-snug mt-2 text-center">
+          <p className="tv-fs-subcard-body text-[#CFDCD4] leading-snug mt-2 text-center">
             {config.bigDayDateText}
           </p>
         </div>
@@ -170,7 +170,7 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
               {config.murotalTitle}
             </span>
           </div>
-          <p className="tv-fs-subcard-body text-[#DCE5F3] leading-relaxed">
+          <p className="tv-fs-subcard-body text-[#DCE7E0] leading-relaxed">
             Mulai otomatis{' '}
             <span className="text-[#F5CB64] font-semibold">
               {config.murotalLeadMinutes} menit
