@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Settings } from 'lucide-react';
 import { AnnouncementTicker } from './components/AnnouncementTicker';
 import { BoardHeader } from './components/BoardHeader';
@@ -15,6 +15,7 @@ import { BackgroundMosqueScene } from './components/Ornaments';
 import { PrayerScheduleCard } from './components/PrayerScheduleCard';
 import { Scene3DControlDock } from './components/Scene3DControlDock';
 import { DEFAULT_BOARD_CONFIG } from './data/defaultBoardData';
+import { useBoardData } from './hooks/useBoardData';
 import { CameraPresetKey, LightingPresetKey } from './three/mosqueScene';
 import { getPhaseLabelForHour } from './three/skyDome';
 import { BoardConfig, InfoSlideMode } from './types/board';
@@ -55,6 +56,25 @@ export default function App() {
   const [slideMode, setSlideMode] = useState<InfoSlideMode>('welcome');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Live data from Supabase (falls back to DEFAULT_BOARD_CONFIG offline).
+  // The DB is the source of truth: when the remote config arrives or changes
+  // (including via Realtime), it replaces the local state. Drawer edits made
+  // after that still apply on top until the next remote change.
+  const board = useBoardData();
+  const remoteConfigRef = useRef<BoardConfig | null>(null);
+  useEffect(() => {
+    if (board.source !== 'supabase' || board.loading) return;
+    const next = board.config;
+    if (
+      remoteConfigRef.current &&
+      JSON.stringify(remoteConfigRef.current) === JSON.stringify(next)
+    ) {
+      return;
+    }
+    remoteConfigRef.current = next;
+    setConfig(next);
+  }, [board.config, board.loading, board.source]);
 
   // Three.js 3D Sanctuary State (sky automatically interprets live WIB clock by default)
   const [viewMode, setViewMode] = useState<'board' | 'scene3d'>('board');
@@ -162,7 +182,8 @@ export default function App() {
   };
 
   const handleReset = () => {
-    setConfig(DEFAULT_BOARD_CONFIG);
+    // Restore the DB-fetched config when available, else the hardcoded default.
+    setConfig(remoteConfigRef.current ?? DEFAULT_BOARD_CONFIG);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
