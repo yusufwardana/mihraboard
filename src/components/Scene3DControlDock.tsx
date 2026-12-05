@@ -1,0 +1,171 @@
+import React from 'react';
+import {
+  Camera,
+  ChevronDown,
+  ChevronUp,
+  LayoutDashboard,
+  RotateCw,
+  SunMoon,
+} from 'lucide-react';
+import { CameraPresetKey, LightingPresetKey } from '../three/mosqueScene';
+
+interface Scene3DControlDockProps {
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+  cameraPreset: CameraPresetKey;
+  onSelectCamera: (preset: CameraPresetKey) => void;
+  lightingMood: LightingPresetKey;
+  onSelectLighting: (mood: LightingPresetKey) => void;
+  autoRotate: boolean;
+  onToggleAutoRotate: () => void;
+  onExit3D: () => void;
+  mosqueName: string;
+  activeSkyPhaseLabel: string;
+}
+
+const CAMERA_OPTIONS: { key: CameraPresetKey; label: string }[] = [
+  { key: 'facade', label: 'Fasad' },
+  { key: 'mihrab', label: 'Mihrab' },
+  { key: 'dome', label: 'Kubah' },
+  { key: 'aerial', label: 'Udara' },
+];
+
+const LIGHTING_OPTIONS: { key: LightingPresetKey; label: string }[] = [
+  { key: 'auto', label: 'Otomatis' },
+  { key: 'subuh', label: 'Subuh' },
+  { key: 'dzuhur', label: 'Dzuhur' },
+  { key: 'ashar', label: 'Ashar' },
+  { key: 'maghrib', label: 'Maghrib' },
+  { key: 'malam', label: 'Malam' },
+];
+
+export const Scene3DControlDock: React.FC<Scene3DControlDockProps> = ({
+  collapsed,
+  onToggleCollapse,
+  cameraPreset,
+  onSelectCamera,
+  lightingMood,
+  onSelectLighting,
+  autoRotate,
+  onToggleAutoRotate,
+  onExit3D,
+  mosqueName,
+  activeSkyPhaseLabel,
+}) => {
+  return (
+    <>
+      {/* Minimal Top-Left Spec Badge (Zero Center Obstruction) */}
+      <div className="fixed top-4 left-5 z-20 pointer-events-auto flex items-center gap-3">
+        <div className="rounded-xl border border-[#D9AC4A]/55 bg-[#06132E]/92 px-3.5 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
+          <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.06em] uppercase text-[#F4C960]">
+            <span>3D MASJID</span>
+            <span aria-hidden="true" className="text-[#D4A74A]/70">·</span>
+            <span className="text-slate-200 font-semibold normal-case tracking-normal">
+              Langit: {lightingMood === 'auto' ? `Otomatis (${activeSkyPhaseLabel})` : activeSkyPhaseLabel}
+            </span>
+          </div>
+          <p className="font-serif-display text-sm font-semibold text-white leading-tight mt-0.5">
+            {mosqueName}
+          </p>
+        </div>
+      </div>
+
+      {/* Unified Collapsible Bottom Control Dock (Solid/RGBA surfaces, zero backdrop-filter over WebGL) */}
+      <div
+        className={`fixed left-1/2 -translate-x-1/2 bottom-5 z-20 w-[min(1040px,95vw)] flex flex-col items-center pointer-events-none transition-transform duration-300 ease-out ${
+          collapsed ? 'translate-y-[calc(100%-1.75rem)]' : 'translate-y-0'
+        }`}
+      >
+        {/* Collapse / Expand Toggle Handle */}
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-xl border border-b-0 border-[#D9AC4A]/55 bg-[#06132E]/95 text-[#F4C960] text-[11px] font-bold tracking-wider uppercase hover:bg-[#0B204A] transition-colors cursor-pointer"
+          title="Sembunyikan / Tampilkan Kontrol (Shortcut: H)"
+        >
+          {collapsed ? (
+            <>
+              <ChevronUp className="w-3.5 h-3.5" />
+              <span>Tampilkan Kontrol</span>
+            </>
+          ) : (
+            <>
+              <ChevronDown className="w-3.5 h-3.5" />
+              <span>Sembunyikan Kontrol</span>
+            </>
+          )}
+        </button>
+
+        {/* Main Compact Horizontal Control Dock */}
+        <div className="pointer-events-auto w-full rounded-2xl border border-[#D9AC4A]/60 bg-[#06132E]/95 px-4 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.7)] flex flex-wrap items-center justify-between gap-2.5">
+          {/* Camera Presets */}
+          <div className="flex items-center gap-2">
+            <Camera className="w-4 h-4 text-[#F4C960] shrink-0" />
+            <div className="flex items-center gap-1 bg-[#0B1F47] p-1 rounded-lg border border-white/10">
+              {CAMERA_OPTIONS.map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => onSelectCamera(opt.key)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    cameraPreset === opt.key
+                      ? 'bg-[#F4C960] text-[#081530]'
+                      : 'text-slate-200 hover:bg-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Time-of-Day Sky Presets */}
+          <div className="flex items-center gap-2">
+            <SunMoon className="w-4 h-4 text-[#F4C960] shrink-0" />
+            <div className="flex items-center gap-1 bg-[#0B1F47] p-1 rounded-lg border border-white/10 overflow-x-auto">
+              {LIGHTING_OPTIONS.map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => onSelectLighting(opt.key)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    lightingMood === opt.key
+                      ? 'bg-[#F4C960] text-[#081530]'
+                      : 'text-slate-200 hover:bg-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Auto-Rotate + Return to TV Board */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onToggleAutoRotate}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                autoRotate
+                  ? 'bg-[#D9A741]/25 border-[#F4C960] text-[#F8DF8C]'
+                  : 'bg-[#0B1F47] border-white/15 text-slate-300 hover:bg-white/10'
+              }`}
+            >
+              <RotateCw className="w-3.5 h-3.5" />
+              <span>Putar</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onExit3D}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F4C960] hover:bg-[#fae08e] text-[#081530] text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            >
+              <LayoutDashboard className="w-3.5 h-3.5" />
+              <span>Kembali ke Papan TV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
