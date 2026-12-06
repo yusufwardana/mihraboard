@@ -16,7 +16,7 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
   return (
     <section className="tv-col-mihrab tv-mihrab-column-grid relative">
       {/* Row 1: Top Mihrab Arch Hero (Container-query aware cell) */}
-      <div className="tv-mihrab-arch-cell rounded-2xl relative flex flex-col items-center justify-center p-4 min-h-0 bg-[#04100B]/25 border border-[#E5BA58]/35 shadow-[0_8px_24px_rgba(0,0,0,0.2)]">
+      <div className="tv-mihrab-arch-cell relative flex flex-col items-center justify-center pt-4 pb-2 px-3 min-h-0">
         {/* Soft Pulsing Golden Aura Behind Center Mihrab */}
         <div
           aria-hidden="true"
@@ -27,8 +27,67 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
           }}
         />
 
+        {/* Ornate Pointed Mihrab Arch SVG Frame */}
+        <svg
+          viewBox="0 0 680 330"
+          fill="none"
+          preserveAspectRatio="none"
+          className="animate-mihrab-arch pointer-events-none absolute inset-0 w-full h-full overflow-visible"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="archStrokeGrad" x1="340" y1="6" x2="340" y2="320" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFF0B0" />
+              <stop offset="28%" stopColor="#F3C454" />
+              <stop offset="72%" stopColor="#D39A2E" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#8E6319" stopOpacity="0.15" />
+            </linearGradient>
+            <linearGradient id="archInnerBg" x1="340" y1="20" x2="340" y2="320" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#082017" stopOpacity="0.64" />
+              <stop offset="65%" stopColor="#061710" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#04100B" stopOpacity="0.28" />
+            </linearGradient>
+            <radialGradient id="archApexHalo" cx="50%" cy="14%" r="45%">
+              <stop offset="0%" stopColor="#F7CF68" stopOpacity="0.46" />
+              <stop offset="55%" stopColor="#D9A136" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="#082017" stopOpacity="0" />
+            </radialGradient>
+            <filter id="goldArchGlow" x="-8%" y="-12%" width="116%" height="124%">
+              <feGaussianBlur stdDeviation="4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <ellipse cx="340" cy="48" rx="185" ry="62" fill="url(#archApexHalo)" />
+
+          <path
+            d="M32 325 C 22 230, 14 195, 58 148 C 120 84, 240 68, 340 12 C 440 68, 560 84, 622 148 C 666 195, 658 230, 648 325"
+            fill="url(#archInnerBg)"
+            stroke="url(#archStrokeGrad)"
+            strokeWidth="3.5"
+            filter="url(#goldArchGlow)"
+          />
+          <path
+            d="M46 320 C 37 235, 32 200, 72 158 C 132 97, 244 82, 340 28 C 436 82, 548 97, 608 158 C 648 200, 643 235, 634 320"
+            stroke="#F4CA64"
+            strokeOpacity="0.24"
+            strokeWidth="1.2"
+          />
+
+          <path
+            d="M210 300V220C210 175 275 142 340 116C405 142 470 175 470 220V300H210Z"
+            fill="#143D2C"
+            fillOpacity="0.24"
+          />
+          <rect x="170" y="160" width="16" height="140" fill="#143D2C" fillOpacity="0.18" />
+          <rect x="494" y="160" width="16" height="140" fill="#143D2C" fillOpacity="0.18" />
+        </svg>
+
         {/* Top Pill Badge: MENUJU ADZAN */}
-        <div className="tv-fs-arch-badge animate-mihrab-badge relative z-10 -mt-1 mb-1.5 inline-flex items-center gap-[0.65em] px-[1.35em] py-[0.38em] rounded-full bg-[#091F16]/95 border-[1.5px] border-[#F5CF6B]">
+        <div className="tv-fs-arch-badge animate-mihrab-badge relative z-10 -mt-2 mb-1.5 inline-flex items-center gap-[0.65em] px-[1.35em] py-[0.38em] rounded-full bg-[#091F16]/95 border-[1.5px] border-[#F5CF6B]">
           <MosqueDomeGlyph className="w-[1.35em] h-[1.35em] shrink-0" />
           <span className="text-[#F6D372] font-bold tracking-[0.09em] uppercase whitespace-nowrap">
             {nextPrayerInfo.phaseLabel}
@@ -42,10 +101,8 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
 
         {/* Massive Tabular Countdown */}
         <div
-          className="tv-fs-arch-countdown relative z-10 tabular-nums font-extrabold leading-[1.04] tracking-[0.015em] my-1"
+          className="tv-fs-arch-countdown relative z-10 tabular-nums font-extrabold text-[#FFFDF5] leading-[1.04] tracking-[0.015em] my-1"
           style={{
-            color: '#2c1e17',
-            fontSize: '56.9148px',
             textShadow:
               '0 0 28px rgba(246, 206, 102, 0.32), 0 4px 16px rgba(0, 0, 0, 0.72)',
           }}
@@ -54,24 +111,13 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
         </div>
 
         {/* Adzan & Iqamah Info Line */}
-        <p
-          className="tv-fs-arch-meta relative z-10 font-medium text-center"
-          style={{
-            fontSize: '15px',
-            marginTop: '0px',
-            paddingLeft: '0px',
-            paddingRight: '0px',
-            paddingBottom: '0px',
-            marginBottom: '-93px',
-            color: '#052516',
-          }}
-        >
-          <span style={{ color: '#121018' }}>Adzan pukul</span>{' '}
-          <span className="font-bold tabular-nums" style={{ color: '#F5CB64' }}>
+        <p className="tv-fs-arch-meta relative z-10 text-[#E4ECF7] font-medium mt-1.5 text-center">
+          Adzan pukul{' '}
+          <span className="text-[#F5CB64] font-bold tabular-nums">
             {nextPrayerInfo.prayer.time}
           </span>
           . Jomaah +{nextPrayerInfo.iqamahMinutes}{' '}
-          <span className="font-bold" style={{ color: '#100f0b' }}>menit</span> setelah adzan.
+          <span className="text-[#F5CB64] font-bold">menit</span> setelah adzan.
         </p>
       </div>
 

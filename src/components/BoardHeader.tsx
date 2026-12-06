@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box } from 'lucide-react';
+import { Box, Settings } from 'lucide-react';
 import { BoardConfig } from '../types/board';
 import { JakartaDateTimeParts } from '../utils/prayerTime';
 import { GoldDiamondDivider, MihrabBrandLogo } from './Ornaments';
@@ -112,6 +112,15 @@ export const BoardHeader: React.FC<BoardHeaderProps> = ({
           <Box className="w-[1.05em] h-[1.05em] text-[#F3C860] shrink-0" />
           <span className="text-[#F3C860] font-bold">3D MASJID</span>
         </button>
+
+        <a
+          href="#/admin"
+          className="tv-status-pill tv-fs-status-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 tracking-[0.04em] uppercase whitespace-nowrap hover:border-[#F6D57A] hover:bg-[#103024] transition-colors cursor-pointer text-[#F3C860] no-underline"
+          title="Buka Halaman Admin"
+        >
+          <Settings className="w-[1.05em] h-[1.05em] text-[#F3C860] shrink-0" />
+          <span className="font-bold">ADMIN</span>
+        </a>
       </div>
     </>
   );
