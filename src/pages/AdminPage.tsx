@@ -107,6 +107,19 @@ function toHHMM(time: string): string {
   return /^\d{2}:\d{2}/.test(time) ? time.slice(0, 5) : time;
 }
 
+/**
+ * Normalize a time value to Postgres `time` (HH:MM:SS).
+ * Values loaded from the DB are already "HH:MM:SS"; values from
+ * <input type="time"> are "HH:MM". Appending ":00" blindly to a DB value
+ * produced "17:36:00:00" and failed the save with 22007.
+ */
+function toTimeSS(time: string | null): string | null {
+  if (!time) return null;
+  if (/^\d{2}:\d{2}:\d{2}$/.test(time)) return time;
+  if (/^\d{2}:\d{2}$/.test(time)) return `${time}:00`;
+  return null;
+}
+
 /** 24850000 -> "Rp 24.850.000"; 3420000 signed -> "+ Rp 3.420.000". */
 function formatRupiah(amount: number, signed: boolean): string {
   const grouped = new Intl.NumberFormat('id-ID').format(Math.abs(amount));
@@ -523,7 +536,7 @@ function ScheduleSection() {
         prayer_date: date,
         prayer_key: p.key,
         label: p.label,
-        time: `${p.time}:00`,
+        time: toTimeSS(p.time) ?? `${p.time}:00`,
         iqamah_minutes: p.iqamahMinutes,
       }));
       const { error } = await supabase
@@ -1198,9 +1211,7 @@ function SettingsSection() {
           mode: form.mode,
           murotal_status: form.murotal_status,
           murotal_target_prayer: form.murotal_target_prayer,
-          murotal_start_time: form.murotal_start_time
-            ? `${form.murotal_start_time}:00`
-            : null,
+          murotal_start_time: toTimeSS(form.murotal_start_time),
           murotal_lead_minutes: form.murotal_lead_minutes,
           big_day_title: form.big_day_title,
           big_day_days_left: form.big_day_days_left,
