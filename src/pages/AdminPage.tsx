@@ -133,8 +133,42 @@ function fromDatetimeLocalInput(value: string): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
+/**
+ * Turn any thrown value into a readable message.
+ *
+ * supabase-js Postgrest errors are plain objects, NOT Error instances:
+ * { message, details, hint, code } — e.g. code "42501" (RLS) or "23505"
+ * (unique violation). The old version only read `e.message` for
+ * `instanceof Error` and collapsed everything else to the generic
+ * "Terjadi kesalahan.", which hid the real database error from every
+ * "Gagal menyimpan / memuat / menghapus" notice. AuthError IS an Error
+ * subclass, so login errors already worked and still do.
+ */
 function errMessage(e: unknown): string {
-  if (e instanceof Error) return e.message;
+  if (e instanceof Error && e.message) return e.message;
+  if (typeof e === 'string' && e.trim()) return e;
+  if (e && typeof e === 'object') {
+    const o = e as {
+      message?: unknown;
+      code?: unknown;
+      details?: unknown;
+      hint?: unknown;
+    };
+    const parts: string[] = [];
+    if (typeof o.code === 'string' && o.code.trim()) {
+      parts.push(o.code.trim());
+    }
+    if (typeof o.message === 'string' && o.message.trim()) {
+      parts.push(o.message.trim());
+    }
+    if (typeof o.details === 'string' && o.details.trim()) {
+      parts.push(o.details.trim());
+    }
+    if (typeof o.hint === 'string' && o.hint.trim()) {
+      parts.push(`Petunjuk: ${o.hint.trim()}`);
+    }
+    if (parts.length > 0) return parts.join(' — ');
+  }
   return 'Terjadi kesalahan.';
 }
 
@@ -474,6 +508,17 @@ function ScheduleSection() {
     setSaving(true);
     setNotice(null);
     try {
+      // An empty <input type="time"> yields "" — `${''}:00` (":00") is not
+      // a valid Postgres `time`, so the upsert would fail with 22P02.
+      // Catch it here with a specific message instead of a DB error.
+      const bad = items.find((p) => !/^\d{2}:\d{2}$/.test(p.time));
+      if (bad) {
+        setNotice({
+          kind: 'err',
+          text: `Gagal menyimpan: jam ${bad.label} belum diisi (format HH:MM).`,
+        });
+        return;
+      }
       const payload = items.map((p) => ({
         prayer_date: date,
         prayer_key: p.key,
