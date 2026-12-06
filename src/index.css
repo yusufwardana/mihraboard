@@ -529,16 +529,22 @@
 
 @keyframes lantern-sway {
   0%, 100% {
-    transform: rotate(-3.2deg);
+    transform: rotate(-5deg);
   }
   50% {
-    transform: rotate(3.2deg);
+    transform: rotate(5deg);
   }
 }
 
 .animate-lantern {
   transform-origin: top center;
-  animation: lantern-sway 4.4s ease-in-out infinite;
+  animation: lantern-sway 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-lantern-delayed {
+  transform-origin: top center;
+  animation: lantern-sway 4.8s ease-in-out infinite 1.2s;
   will-change: transform;
 }
 

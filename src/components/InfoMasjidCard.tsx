@@ -143,7 +143,7 @@ export const InfoMasjidCard: React.FC<InfoMasjidCardProps> = ({
 
           <HangingLanternSVG className="animate-lantern pointer-events-none absolute top-0 left-3 lg:left-4 w-7 lg:w-8 h-20 lg:h-24" />
           <HangingLanternSVG
-            className="animate-lantern pointer-events-none absolute top-0 right-3 lg:right-4 w-7 lg:w-8 h-20 lg:h-24"
+            className="animate-lantern-delayed pointer-events-none absolute top-0 right-3 lg:right-4 w-7 lg:w-8 h-20 lg:h-24"
           />
           <EmeraldMosqueSilhouette className="pointer-events-none absolute bottom-0 left-0 right-0 w-full h-[38%]" />
 
