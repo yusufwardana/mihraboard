@@ -37,20 +37,17 @@ export const PrayerScheduleCard: React.FC<PrayerScheduleCardProps> = ({
 
       {/* 6 Equal-Height Prayer Time Rows via CSS Grid */}
       <div className="tv-prayer-rows-grid">
-        {prayers.map((prayer, index) => {
+        {prayers.map((prayer) => {
           const isActive = prayer.key === activePrayerKey;
-          const isFirst = index === 0;
           return (
             <div
               key={prayer.key}
-              style={isFirst ? { fontSize: '21.125px' } : undefined}
               className={`rounded-xl px-4 py-2 flex items-center justify-between gap-2 min-h-0 transition-all duration-300 ${
                 isActive ? 'tv-prayer-row-active' : 'tv-prayer-row'
               }`}
             >
               <div className="flex items-baseline gap-3 min-w-0">
                 <span
-                  style={isFirst ? { fontSize: '22.875px' } : undefined}
                   className={`tv-fs-prayer-name font-bold w-[5.2em] shrink-0 ${
                     isActive
                       ? 'text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]'
@@ -60,7 +57,6 @@ export const PrayerScheduleCard: React.FC<PrayerScheduleCardProps> = ({
                   {prayer.label}
                 </span>
                 <span
-                  style={isFirst ? { fontSize: '18.75px', marginLeft: '-13px' } : undefined}
                   className={`tv-fs-prayer-iq font-medium whitespace-nowrap ${
                     isActive ? 'text-[#FFF4D6]' : 'text-[#AFC2B7]'
                   }`}

@@ -44,7 +44,7 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
         <div
           className="tv-fs-arch-countdown relative z-10 tabular-nums font-extrabold leading-[1.04] tracking-[0.015em] my-1"
           style={{
-            color: '#ffffff',
+            color: '#2c1e17',
             fontSize: '56.9148px',
             textShadow:
               '0 0 28px rgba(246, 206, 102, 0.32), 0 4px 16px rgba(0, 0, 0, 0.72)',

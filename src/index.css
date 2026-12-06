@@ -242,13 +242,13 @@
   font-size: clamp(0.65rem, 2.4cqi, 1.6rem);
 }
 .tv-fs-prayer-name {
-  font-size: clamp(0.95rem, 3.95cqi, 2.65rem);
+  font-size: clamp(1.2rem, 5.2cqi, 3.5rem);
 }
 .tv-fs-prayer-iq {
-  font-size: clamp(0.72rem, 2.75cqi, 1.85rem);
+  font-size: clamp(0.9rem, 3.6cqi, 2.4rem);
 }
 .tv-fs-prayer-time {
-  font-size: clamp(1.05rem, 4.5cqi, 3.05rem);
+  font-size: clamp(1.4rem, 6.0cqi, 4.0rem);
 }
 
 @media (min-width: 1024px) {
@@ -259,13 +259,13 @@
     font-size: clamp(0.62rem, min(2.4cqi, 1.65cqb), 1.65rem);
   }
   .tv-fs-prayer-name {
-    font-size: clamp(0.95rem, min(3.95cqi, 2.7cqb), 2.75rem);
+    font-size: clamp(1.2rem, min(5.2cqi, 3.6cqb), 3.6rem);
   }
   .tv-fs-prayer-iq {
-    font-size: clamp(0.7rem, min(2.75cqi, 1.85cqb), 1.9rem);
+    font-size: clamp(0.9rem, min(3.6cqi, 2.4cqb), 2.5rem);
   }
   .tv-fs-prayer-time {
-    font-size: clamp(1.05rem, min(4.5cqi, 3.1cqb), 3.15rem);
+    font-size: clamp(1.4rem, min(6.0cqi, 4.1cqb), 4.2rem);
   }
 }
 
