@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Settings } from 'lucide-react';
 import { AnnouncementTicker } from './components/AnnouncementTicker';
 import DevAnnotationLayer from './components/DevAnnotationLayer';
+import DevCssEditor from './components/DevCssEditor';
 import { BoardHeader } from './components/BoardHeader';
 import { BoardSettingsDrawer } from './components/BoardSettingsDrawer';
 import { CenterMihrabSection } from './components/CenterMihrabSection';
@@ -296,6 +297,7 @@ export default function App() {
       )}
 
       {annotateMode && <DevAnnotationLayer />}
+      {annotateMode && <DevCssEditor />}
 
       {/* Discreet Slide-Over Admin Drawer */}
       <BoardSettingsDrawer
