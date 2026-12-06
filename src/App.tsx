@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Settings } from 'lucide-react';
 import { AnnouncementTicker } from './components/AnnouncementTicker';
+import DevAnnotationLayer from './components/DevAnnotationLayer';
 import { BoardHeader } from './components/BoardHeader';
 import { BoardSettingsDrawer } from './components/BoardSettingsDrawer';
 import { CenterMihrabSection } from './components/CenterMihrabSection';
@@ -66,6 +67,13 @@ export default function App() {
   const [slideMode, setSlideMode] = useState<InfoSlideMode>('welcome');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Dev-only annotation overlay (?annotate=1). Never mounted for normal
+  // viewers / the mosque TV — board renders exactly as before without it.
+  const annotateMode = useMemo(
+    () => new URLSearchParams(window.location.search).get('annotate') === '1',
+    [],
+  );
 
   // Live data from Supabase (falls back to DEFAULT_BOARD_CONFIG offline).
   // The DB is the source of truth: when the remote config arrives or changes
@@ -286,6 +294,8 @@ export default function App() {
           activeSkyPhaseLabel={activeSkyPhaseLabel}
         />
       )}
+
+      {annotateMode && <DevAnnotationLayer />}
 
       {/* Discreet Slide-Over Admin Drawer */}
       <BoardSettingsDrawer
