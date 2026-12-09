@@ -7,11 +7,21 @@
     font-size: 15px;
   }
 
-  /* Fluid proportional root scaling for spacing, radii, and borders on large TVs */
-  @media (min-width: 1024px) {
-    :root {
-      font-size: clamp(12.5px, min(0.85vw, 1.5vh), 32px);
-    }
+  /* Fluid proportional root scaling across Mobile, Tablet, Desktop, HD TV (720p), FHD (1080p), 2K & 4K UHD */
+  html[data-display-mode="desktop"] {
+    font-size: clamp(12px, min(1.05vw, 1.85vh), 42px);
+  }
+
+  html[data-display-mode="tv"] {
+    font-size: clamp(13px, min(1.18vw, 2.05vh), 56px);
+  }
+
+  html[data-display-mode="tablet"] {
+    font-size: clamp(13px, min(1.8vw, 2.1vh), 24px);
+  }
+
+  html[data-display-mode="mobile"] {
+    font-size: clamp(12.5px, min(3.8vw, 2.4vh), 18px);
   }
 
   html,
@@ -24,15 +34,35 @@
     font-family: var(--font-sans);
     background-color: #06110d;
     color: #f8fafc;
+    overflow-x: hidden;
   }
 
-  @media (min-width: 1024px) {
-    html,
-    body,
-    #root {
-      height: 100dvh;
-      overflow: hidden;
-    }
+  html[data-display-mode="desktop"],
+  html[data-display-mode="desktop"] body,
+  html[data-display-mode="desktop"] #root,
+  html[data-display-mode="tv"],
+  html[data-display-mode="tv"] body,
+  html[data-display-mode="tv"] #root {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* High-contrast Android TV / D-Pad / Keyboard focus ring */
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #ffe27a;
+    outline-offset: 3px;
+    box-shadow:
+      0 0 0 6px rgba(6, 17, 13, 0.9),
+      0 0 20px rgba(244, 201, 96, 0.55);
+    transition:
+      transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 160ms ease;
+  }
+
+  html[data-display-mode="tv"] :is(a, button, [role="button"]):focus-visible {
+    outline-width: 3.5px;
+    outline-offset: 4px;
+    transform: scale(1.03);
   }
 }
 
@@ -49,7 +79,7 @@
 }
 
 /* ==========================================================================
-   TV Dashboard Master CSS Grid Architecture + Container-Query Typography
+   TV Dashboard Master CSS Grid Architecture + Safe Area & Display Modes
    ========================================================================== */
 
 .tv-dashboard-grid {
@@ -64,15 +94,50 @@
     "content"
     "ticker";
   gap: clamp(0.65rem, 1.15vh, 1.35rem);
-  padding: clamp(0.75rem, 1.6vh, 2.25rem) clamp(0.9rem, 2.2vw, 3.25rem);
+  padding:
+    max(0.85rem, env(safe-area-inset-top))
+    max(0.9rem, env(safe-area-inset-right))
+    max(0.95rem, env(safe-area-inset-bottom))
+    max(0.9rem, env(safe-area-inset-left));
 }
 
-@media (min-width: 1024px) {
-  .tv-dashboard-grid {
-    height: 100dvh;
-    min-height: 0;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-  }
+/* Tablet safe margins */
+html[data-display-mode="tablet"] .tv-dashboard-grid {
+  padding: clamp(1rem, 2.2vh, 1.75rem) clamp(1.25rem, 3vw, 2.5rem);
+  gap: clamp(0.75rem, 1.4vh, 1.25rem);
+}
+
+/* Desktop balanced widescreen margins */
+html[data-display-mode="desktop"] .tv-dashboard-grid {
+  height: 100dvh;
+  min-height: 0;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding: clamp(0.85rem, 2vh, 2rem) clamp(1.15rem, 2.4vw, 2.75rem);
+  gap: clamp(0.6rem, 1.1vh, 1.25rem);
+}
+
+/* TV Mode: ~5% Overscan Safe Area across HD 720p, FHD 1080p, 2K, 4K UHD */
+html[data-display-mode="tv"] .tv-dashboard-grid {
+  height: 100dvh;
+  min-height: 0;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding:
+    max(clamp(24px, 4.6vh, 5vh), env(safe-area-inset-top))
+    max(clamp(34px, 4.8vw, 5vw), env(safe-area-inset-right))
+    max(clamp(24px, 4.6vh, 5vh), env(safe-area-inset-bottom))
+    max(clamp(34px, 4.8vw, 5vw), env(safe-area-inset-left));
+  gap: clamp(0.55rem, 1.05vh, 1.3rem);
+}
+
+/* Adaptive safe padding helpers for 3D dock & Admin view */
+.tv-safe-admin-pad {
+  padding-inline: clamp(1rem, 2.5vw, 3rem);
+  padding-block: clamp(1rem, 2vh, 2.25rem);
+}
+
+html[data-display-mode="tv"] .tv-safe-admin-pad {
+  padding-inline: clamp(32px, 4.8vw, 5vw);
+  padding-block: clamp(22px, 4.2vh, 4.8vh);
 }
 
 .tv-area-header {
@@ -99,64 +164,87 @@
   container-type: inline-size;
 }
 
-/* Header 3-Zone CSS Grid */
+/* Header 3-Zone CSS Grid:
+   - Mobile: clean 1-col stack
+   - Tablet: 2-col top (brand + clock) with mosque title full-width row so nothing squeezes
+   - Desktop & TV: 3-zone widescreen row */
 .tv-header-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 0.65rem;
   align-items: center;
 }
 
-@media (min-width: 768px) {
-  .tv-header-grid {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(0.75rem, 1.6vw, 2.5rem);
-  }
+html[data-display-mode="tablet"] .tv-header-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+html[data-display-mode="tablet"] .tv-header-center {
+  grid-column: 1 / -1;
+  order: -1;
+}
+
+html[data-display-mode="desktop"] .tv-header-grid,
+html[data-display-mode="tv"] .tv-header-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(0.75rem, 1.5vw, 2.4rem);
 }
 
 /* Header font sizes tied directly to header grid inline size (cqi) */
 .tv-fs-brand-title {
-  font-size: clamp(0.8rem, 0.9cqi, 1.9rem);
+  font-size: clamp(0.85rem, 1.05cqi, 2rem);
 }
 .tv-fs-brand-sub {
-  font-size: clamp(0.65rem, 0.72cqi, 1.5rem);
+  font-size: clamp(0.68rem, 0.78cqi, 1.55rem);
 }
 .tv-fs-mosque-title {
-  font-size: clamp(1.35rem, 2cqi, 4.3rem);
+  font-size: clamp(1.3rem, 2.05cqi, 4.4rem);
 }
 .tv-fs-mosque-addr {
-  font-size: clamp(0.75rem, 0.85cqi, 1.8rem);
+  font-size: clamp(0.78rem, 0.9cqi, 1.85rem);
 }
 .tv-fs-clock-hm {
-  font-size: clamp(1.75rem, 2.4cqi, 5.2rem);
+  font-size: clamp(1.75rem, 2.55cqi, 5.4rem);
 }
 .tv-fs-clock-sec {
-  font-size: clamp(1rem, 1.2cqi, 2.6rem);
+  font-size: clamp(1rem, 1.25cqi, 2.7rem);
 }
 .tv-fs-clock-date {
-  font-size: clamp(0.72rem, 0.78cqi, 1.65rem);
+  font-size: clamp(0.76rem, 0.85cqi, 1.75rem);
 }
 .tv-fs-clock-note {
-  font-size: clamp(0.6rem, 0.62cqi, 1.3rem);
+  font-size: clamp(0.65rem, 0.68cqi, 1.35rem);
 }
 
-/* Status Indicators Horizontal Grid */
+/* Status Indicators & Remote Controls Strip:
+   Wraps cleanly on mobile/tablet (zero horizontal scroll!), single row on Desktop/TV */
 .tv-status-grid {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: max-content;
-  justify-content: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
-  gap: clamp(0.45rem, 0.75vw, 0.9rem);
-  overflow-x: auto;
+  gap: clamp(0.42rem, 0.75vw, 0.9rem);
+}
+
+html[data-display-mode="desktop"] .tv-status-grid,
+html[data-display-mode="tv"] .tv-status-grid {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
 }
 
 .tv-fs-status-pill {
-  font-size: clamp(0.65rem, 0.68cqi, 1.4rem);
+  font-size: clamp(0.7rem, 0.74cqi, 1.48rem);
 }
 
-/* Main 3-Column Content CSS Grid (Mobile 1-col -> Tablet 2-col -> TV 3-col) */
+html[data-display-mode="tv"] .tv-status-pill {
+  padding: clamp(0.32rem, 0.55vh, 0.65rem) clamp(0.75rem, 0.95vw, 1.45rem);
+  min-height: 2.35rem;
+}
+
+/* Main Content CSS Grid (Mobile 1-col -> Tablet 2-col -> Desktop & TV 3-col) */
 .tv-content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -164,60 +252,55 @@
     "mihrab"
     "schedule"
     "info";
-  gap: clamp(0.75rem, 1.35vw, 1.75rem);
+  gap: clamp(0.75rem, 1.3vw, 1.65rem);
   align-items: stretch;
   min-height: 0;
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  .tv-content-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "mihrab mihrab"
-      "schedule info";
-  }
+html[data-display-mode="tablet"] .tv-content-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "mihrab mihrab"
+    "schedule info";
 }
 
-@media (min-width: 1024px) {
-  .tv-content-grid {
-    height: 100%;
-    grid-template-columns:
-      minmax(0, 28.5fr)
-      minmax(0, 41.5fr)
-      minmax(0, 30fr);
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-areas: "schedule mihrab info";
-  }
+html[data-display-mode="desktop"] .tv-content-grid,
+html[data-display-mode="tv"] .tv-content-grid {
+  height: 100%;
+  grid-template-columns:
+    minmax(0, 28.5fr)
+    minmax(0, 41.5fr)
+    minmax(0, 30fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "schedule mihrab info";
 }
 
-/* Grid Column Containers: inline-size on mobile/tablet, full 2D size on grid-locked TV */
+/* Grid Column Containers: inline-size on scrolling mobile/tablet, full 2D size on Desktop/TV */
+.tv-col-schedule,
+.tv-col-mihrab,
+.tv-col-info {
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+
 .tv-col-schedule {
   grid-area: schedule;
-  min-width: 0;
-  min-height: 0;
-  container-type: inline-size;
 }
-
 .tv-col-mihrab {
   grid-area: mihrab;
-  min-width: 0;
-  min-height: 0;
-  container-type: inline-size;
 }
-
 .tv-col-info {
   grid-area: info;
-  min-width: 0;
-  min-height: 0;
-  container-type: inline-size;
 }
 
-@media (min-width: 1024px) {
-  .tv-col-schedule,
-  .tv-col-mihrab,
-  .tv-col-info {
-    container-type: size;
-  }
+html[data-display-mode="desktop"] .tv-col-schedule,
+html[data-display-mode="desktop"] .tv-col-mihrab,
+html[data-display-mode="desktop"] .tv-col-info,
+html[data-display-mode="tv"] .tv-col-schedule,
+html[data-display-mode="tv"] .tv-col-mihrab,
+html[data-display-mode="tv"] .tv-col-info {
+  container-type: size;
 }
 
 /* Left Card: Prayer Schedule Grid + Grid-Proportional Typography */
@@ -231,57 +314,59 @@
 .tv-prayer-rows-grid {
   display: grid;
   grid-template-rows: repeat(6, minmax(0, 1fr));
-  gap: clamp(0.35rem, 0.75vh, 0.75rem);
+  gap: clamp(0.32rem, 0.7vh, 0.72rem);
   min-height: 0;
 }
 
 .tv-fs-schedule-title {
-  font-size: clamp(0.875rem, 3.4cqi, 2.3rem);
+  font-size: clamp(0.95rem, 3.6cqi, 2.35rem);
 }
 .tv-fs-schedule-tz {
-  font-size: clamp(0.65rem, 2.4cqi, 1.6rem);
+  font-size: clamp(0.72rem, 2.5cqi, 1.65rem);
 }
 .tv-fs-prayer-name {
-  font-size: clamp(1.2rem, 5.2cqi, 3.5rem);
+  font-size: clamp(1.1rem, 5.1cqi, 3.5rem);
 }
 .tv-fs-prayer-iq {
-  font-size: clamp(0.9rem, 3.6cqi, 2.4rem);
+  font-size: clamp(0.84rem, 3.6cqi, 2.4rem);
 }
 .tv-fs-prayer-time {
-  font-size: clamp(1.4rem, 6.0cqi, 4.0rem);
+  font-size: clamp(1.28rem, 5.9cqi, 4.05rem);
 }
 
-@media (min-width: 1024px) {
-  .tv-fs-schedule-title {
-    font-size: clamp(0.85rem, min(3.4cqi, 2.3cqb), 2.4rem);
-  }
-  .tv-fs-schedule-tz {
-    font-size: clamp(0.62rem, min(2.4cqi, 1.65cqb), 1.65rem);
-  }
-  .tv-fs-prayer-name {
-    font-size: clamp(1.2rem, min(5.2cqi, 3.6cqb), 3.6rem);
-  }
-  .tv-fs-prayer-iq {
-    font-size: clamp(0.9rem, min(3.6cqi, 2.4cqb), 2.5rem);
-  }
-  .tv-fs-prayer-time {
-    font-size: clamp(1.4rem, min(6.0cqi, 4.1cqb), 4.2rem);
-  }
+html[data-display-mode="desktop"] .tv-fs-schedule-title,
+html[data-display-mode="tv"] .tv-fs-schedule-title {
+  font-size: clamp(0.9rem, min(3.4cqi, 2.4cqb), 2.45rem);
+}
+html[data-display-mode="desktop"] .tv-fs-schedule-tz,
+html[data-display-mode="tv"] .tv-fs-schedule-tz {
+  font-size: clamp(0.68rem, min(2.4cqi, 1.7cqb), 1.7rem);
+}
+html[data-display-mode="desktop"] .tv-fs-prayer-name,
+html[data-display-mode="tv"] .tv-fs-prayer-name {
+  font-size: clamp(1.15rem, min(5.2cqi, 3.7cqb), 3.7rem);
+}
+html[data-display-mode="desktop"] .tv-fs-prayer-iq,
+html[data-display-mode="tv"] .tv-fs-prayer-iq {
+  font-size: clamp(0.85rem, min(3.6cqi, 2.45cqb), 2.55rem);
+}
+html[data-display-mode="desktop"] .tv-fs-prayer-time,
+html[data-display-mode="tv"] .tv-fs-prayer-time {
+  font-size: clamp(1.3rem, min(6.0cqi, 4.2cqb), 4.3rem);
 }
 
 /* Center Column Grid: Arch + Dual Header + 2 Sub-cards */
 .tv-mihrab-column-grid {
   display: grid;
-  grid-template-rows: minmax(220px, 1.55fr) auto minmax(0, 1fr);
-  gap: clamp(0.55rem, 1.05vh, 1.15rem);
+  grid-template-rows: minmax(210px, 1.5fr) auto minmax(0, 1fr);
+  gap: clamp(0.5rem, 1vh, 1.15rem);
   height: 100%;
   min-height: 0;
 }
 
-@media (min-width: 1024px) {
-  .tv-mihrab-column-grid {
-    grid-template-rows: minmax(0, 1.55fr) auto minmax(0, 1fr);
-  }
+html[data-display-mode="desktop"] .tv-mihrab-column-grid,
+html[data-display-mode="tv"] .tv-mihrab-column-grid {
+  grid-template-rows: minmax(0, 1.5fr) auto minmax(0, 1fr);
 }
 
 .tv-mihrab-arch-cell {
@@ -290,44 +375,46 @@
   min-height: 0;
 }
 
-@media (min-width: 1024px) {
-  .tv-mihrab-arch-cell {
-    container-type: size;
-  }
+html[data-display-mode="desktop"] .tv-mihrab-arch-cell,
+html[data-display-mode="tv"] .tv-mihrab-arch-cell {
+  container-type: size;
 }
 
 .tv-fs-arch-badge {
-  font-size: clamp(0.7rem, 2.1cqi, 1.85rem);
+  font-size: clamp(0.75rem, 2.3cqi, 1.9rem);
 }
 .tv-fs-arch-prayer {
-  font-size: clamp(1.75rem, 6.2cqi, 5.8rem);
+  font-size: clamp(1.65rem, 6.4cqi, 5.8rem);
 }
 .tv-fs-arch-countdown {
-  font-size: clamp(2.6rem, 10.6cqi, 9.8rem);
+  font-size: clamp(2.4rem, 11.2cqi, 9.8rem);
 }
 .tv-fs-arch-meta {
-  font-size: clamp(0.75rem, 2.05cqi, 2rem);
+  font-size: clamp(0.8rem, 2.25cqi, 2.05rem);
 }
 .tv-fs-dual-header {
-  font-size: clamp(0.68rem, 1.78cqi, 1.75rem);
+  font-size: clamp(0.72rem, 1.9cqi, 1.8rem);
 }
 
-@media (min-width: 1024px) {
-  .tv-fs-arch-badge {
-    font-size: clamp(0.68rem, min(1.9cqi, 3.4cqb), 1.9rem);
-  }
-  .tv-fs-arch-prayer {
-    font-size: clamp(1.75rem, min(6.2cqi, 11.4cqb), 5.8rem);
-  }
-  .tv-fs-arch-countdown {
-    font-size: clamp(2.5rem, min(10.5cqi, 19.2cqb), 9.8rem);
-  }
-  .tv-fs-arch-meta {
-    font-size: clamp(0.72rem, min(2.05cqi, 3.7cqb), 2rem);
-  }
-  .tv-fs-dual-header {
-    font-size: clamp(0.68rem, min(1.78cqi, 1.8cqb), 1.8rem);
-  }
+html[data-display-mode="desktop"] .tv-fs-arch-badge,
+html[data-display-mode="tv"] .tv-fs-arch-badge {
+  font-size: clamp(0.7rem, min(1.95cqi, 3.6cqb), 1.95rem);
+}
+html[data-display-mode="desktop"] .tv-fs-arch-prayer,
+html[data-display-mode="tv"] .tv-fs-arch-prayer {
+  font-size: clamp(1.65rem, min(6.2cqi, 11.4cqb), 5.8rem);
+}
+html[data-display-mode="desktop"] .tv-fs-arch-countdown,
+html[data-display-mode="tv"] .tv-fs-arch-countdown {
+  font-size: clamp(2.45rem, min(10.6cqi, 19.4cqb), 9.8rem);
+}
+html[data-display-mode="desktop"] .tv-fs-arch-meta,
+html[data-display-mode="tv"] .tv-fs-arch-meta {
+  font-size: clamp(0.76rem, min(2.1cqi, 3.85cqb), 2.1rem);
+}
+html[data-display-mode="desktop"] .tv-fs-dual-header,
+html[data-display-mode="tv"] .tv-fs-dual-header {
+  font-size: clamp(0.7rem, min(1.85cqi, 1.9cqb), 1.85rem);
 }
 
 .tv-dual-bar-grid {
@@ -345,38 +432,49 @@
   align-items: stretch;
 }
 
+/* Stack subcards vertically on very narrow mobile screens (< 430px) */
+html[data-display-mode="mobile"] .tv-subcards-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 460px) {
+  html[data-display-mode="mobile"] .tv-subcards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .tv-subcard-cell {
   container-type: inline-size;
   min-width: 0;
   min-height: 0;
 }
 
-@media (min-width: 1024px) {
-  .tv-subcard-cell {
-    container-type: size;
-  }
+html[data-display-mode="desktop"] .tv-subcard-cell,
+html[data-display-mode="tv"] .tv-subcard-cell {
+  container-type: size;
 }
 
 .tv-fs-subcard-title {
-  font-size: clamp(0.72rem, 4cqi, 2rem);
+  font-size: clamp(0.8rem, 4.1cqi, 2rem);
 }
 .tv-fs-subcard-hero {
-  font-size: clamp(1.75rem, 11.4cqi, 5.4rem);
+  font-size: clamp(1.75rem, 11cqi, 5.4rem);
 }
 .tv-fs-subcard-body {
-  font-size: clamp(0.68rem, 3.55cqi, 1.75rem);
+  font-size: clamp(0.76rem, 3.7cqi, 1.8rem);
 }
 
-@media (min-width: 1024px) {
-  .tv-fs-subcard-title {
-    font-size: clamp(0.72rem, min(4cqi, 6cqb), 2rem);
-  }
-  .tv-fs-subcard-hero {
-    font-size: clamp(1.75rem, min(11.6cqi, 17.5cqb), 5.4rem);
-  }
-  .tv-fs-subcard-body {
-    font-size: clamp(0.68rem, min(3.6cqi, 5.4cqb), 1.75rem);
-  }
+html[data-display-mode="desktop"] .tv-fs-subcard-title,
+html[data-display-mode="tv"] .tv-fs-subcard-title {
+  font-size: clamp(0.74rem, min(4cqi, 6.2cqb), 2.05rem);
+}
+html[data-display-mode="desktop"] .tv-fs-subcard-hero,
+html[data-display-mode="tv"] .tv-fs-subcard-hero {
+  font-size: clamp(1.75rem, min(11.6cqi, 17.5cqb), 5.4rem);
+}
+html[data-display-mode="desktop"] .tv-fs-subcard-body,
+html[data-display-mode="tv"] .tv-fs-subcard-body {
+  font-size: clamp(0.72rem, min(3.7cqi, 5.7cqb), 1.85rem);
 }
 
 /* Right Card: Info Masjid Grid + Grid-Proportional Typography */
@@ -388,37 +486,40 @@
 }
 
 .tv-fs-info-title {
-  font-size: clamp(0.875rem, 3.2cqi, 2.3rem);
+  font-size: clamp(0.95rem, 3.4cqi, 2.35rem);
 }
 .tv-fs-info-action {
-  font-size: clamp(0.72rem, 2.6cqi, 1.8rem);
+  font-size: clamp(0.8rem, 2.8cqi, 1.85rem);
 }
 .tv-fs-info-pill {
-  font-size: clamp(0.62rem, 2.25cqi, 1.55rem);
+  font-size: clamp(0.68rem, 2.35cqi, 1.6rem);
 }
 .tv-fs-info-mosque {
   font-size: clamp(1.35rem, 6cqi, 4rem);
 }
 .tv-fs-info-body {
-  font-size: clamp(0.78rem, 2.8cqi, 1.9rem);
+  font-size: clamp(0.84rem, 3cqi, 1.95rem);
 }
 
-@media (min-width: 1024px) {
-  .tv-fs-info-title {
-    font-size: clamp(0.85rem, min(3.2cqi, 2.3cqb), 2.35rem);
-  }
-  .tv-fs-info-action {
-    font-size: clamp(0.7rem, min(2.6cqi, 1.85cqb), 1.85rem);
-  }
-  .tv-fs-info-pill {
-    font-size: clamp(0.62rem, min(2.25cqi, 1.6cqb), 1.6rem);
-  }
-  .tv-fs-info-mosque {
-    font-size: clamp(1.35rem, min(6cqi, 4.25cqb), 4.1rem);
-  }
-  .tv-fs-info-body {
-    font-size: clamp(0.78rem, min(2.8cqi, 2cqb), 1.95rem);
-  }
+html[data-display-mode="desktop"] .tv-fs-info-title,
+html[data-display-mode="tv"] .tv-fs-info-title {
+  font-size: clamp(0.9rem, min(3.2cqi, 2.4cqb), 2.4rem);
+}
+html[data-display-mode="desktop"] .tv-fs-info-action,
+html[data-display-mode="tv"] .tv-fs-info-action {
+  font-size: clamp(0.74rem, min(2.65cqi, 1.9cqb), 1.9rem);
+}
+html[data-display-mode="desktop"] .tv-fs-info-pill,
+html[data-display-mode="tv"] .tv-fs-info-pill {
+  font-size: clamp(0.66rem, min(2.3cqi, 1.65cqb), 1.65rem);
+}
+html[data-display-mode="desktop"] .tv-fs-info-mosque,
+html[data-display-mode="tv"] .tv-fs-info-mosque {
+  font-size: clamp(1.35rem, min(6cqi, 4.35cqb), 4.15rem);
+}
+html[data-display-mode="desktop"] .tv-fs-info-body,
+html[data-display-mode="tv"] .tv-fs-info-body {
+  font-size: clamp(0.8rem, min(2.9cqi, 2.1cqb), 2rem);
 }
 
 /* Bottom Announcement Ticker Grid + Typography */
@@ -426,51 +527,66 @@
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
   align-items: center;
-  height: clamp(2.85rem, 5.2vh, 4.25rem);
+  height: clamp(2.75rem, 5.2vh, 4.5rem);
 }
 
 .tv-fs-ticker-label {
-  font-size: clamp(0.72rem, 0.82cqi, 1.75rem);
+  font-size: clamp(0.74rem, 0.85cqi, 1.8rem);
 }
 .tv-fs-ticker-text {
-  font-size: clamp(0.8rem, 0.94cqi, 2rem);
+  font-size: clamp(0.84rem, 0.98cqi, 2.05rem);
 }
 
 /* ==========================================================================
-   Surfaces, Metallic Gold Borders & Animations
+   Surfaces, Metallic Gold Borders & Lightweight Compositor Animations
    ========================================================================== */
 
 .tv-card-frame {
-  background: linear-gradient(180deg, rgba(9, 25, 19, 0.9) 0%, rgba(5, 15, 11, 0.94) 100%);
-  border: 1px solid rgba(217, 172, 74, 0.58);
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(28, 86, 60, 0.26) 0%, transparent 72%),
+    linear-gradient(168deg, rgba(10, 32, 24, 0.93) 0%, rgba(7, 23, 17, 0.95) 52%, rgba(4, 15, 11, 0.97) 100%);
+  border: 1px solid rgba(217, 172, 74, 0.54);
   box-shadow:
-    inset 0 1px 0 rgba(255, 228, 150, 0.22),
-    inset 0 -1px 0 rgba(255, 210, 110, 0.14),
-    0 12px 32px rgba(0, 8, 5, 0.65);
+    inset 0 1px 0 rgba(255, 232, 160, 0.22),
+    inset 0 -1px 0 rgba(217, 172, 74, 0.12),
+    0 12px 30px rgba(0, 8, 5, 0.58);
 }
 
 .tv-subcard-frame {
-  background: linear-gradient(180deg, rgba(10, 27, 20, 0.88) 0%, rgba(5, 16, 12, 0.93) 100%);
-  border: 1px solid rgba(208, 165, 72, 0.52);
+  background:
+    radial-gradient(ellipse 85% 44% at 50% 0%, rgba(26, 80, 56, 0.22) 0%, transparent 72%),
+    linear-gradient(170deg, rgba(11, 33, 25, 0.91) 0%, rgba(7, 22, 16, 0.94) 55%, rgba(4, 14, 10, 0.96) 100%);
+  border: 1px solid rgba(212, 168, 74, 0.48);
   box-shadow:
-    inset 0 1px 0 rgba(255, 225, 140, 0.18),
-    0 8px 24px rgba(0, 8, 5, 0.5);
+    inset 0 1px 0 rgba(255, 228, 150, 0.18),
+    0 8px 22px rgba(0, 8, 5, 0.44);
 }
 
 .tv-prayer-row {
-  background: linear-gradient(90deg, rgba(14, 38, 29, 0.72) 0%, rgba(19, 49, 38, 0.56) 50%, rgba(14, 38, 29, 0.72) 100%);
-  border: 1px solid rgba(92, 145, 118, 0.26);
+  background: linear-gradient(
+    90deg,
+    rgba(11, 33, 24, 0.78) 0%,
+    rgba(17, 48, 36, 0.64) 50%,
+    rgba(11, 33, 24, 0.78) 100%
+  );
+  border: 1px solid rgba(92, 145, 118, 0.24);
 }
 
 .tv-prayer-row-active {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(90deg, rgba(140, 96, 18, 0.88) 0%, rgba(212, 160, 52, 0.76) 48%, rgba(145, 100, 20, 0.88) 100%);
+  background: linear-gradient(
+    100deg,
+    rgba(142, 95, 20, 0.9) 0%,
+    rgba(210, 156, 48, 0.84) 36%,
+    rgba(232, 182, 74, 0.86) 54%,
+    rgba(148, 100, 22, 0.9) 100%
+  );
   border: 1.5px solid #f6d57a;
   box-shadow:
-    0 0 24px rgba(244, 198, 84, 0.42),
+    0 0 18px rgba(244, 198, 84, 0.32),
     inset 0 1px 0 rgba(255, 244, 196, 0.48),
-    inset 0 -1px 0 rgba(166, 110, 12, 0.6);
+    inset 0 -1px 0 rgba(166, 110, 12, 0.55);
 }
 
 .tv-prayer-row-active::after {
@@ -481,7 +597,7 @@
   background: linear-gradient(
     105deg,
     transparent 0%,
-    rgba(255, 244, 196, 0.28) 50%,
+    rgba(255, 244, 196, 0.26) 50%,
     transparent 100%
   );
   transform: translateX(-140%);
@@ -499,15 +615,20 @@
 }
 
 .tv-gold-pill {
-  background: linear-gradient(180deg, #fae08e 0%, #e5b348 58%, #c98f28 100%);
+  background: linear-gradient(180deg, #fce598 0%, #eab950 52%, #c98f28 100%);
   box-shadow:
-    0 2px 14px rgba(242, 196, 84, 0.35),
+    0 2px 12px rgba(242, 196, 84, 0.3),
     inset 0 1px 0 rgba(255, 250, 220, 0.65);
 }
 
 .tv-status-pill {
-  background: linear-gradient(180deg, rgba(11, 29, 22, 0.9) 0%, rgba(6, 18, 13, 0.94) 100%);
-  border: 1px solid rgba(208, 165, 72, 0.55);
+  background: linear-gradient(
+    180deg,
+    rgba(12, 36, 27, 0.92) 0%,
+    rgba(8, 24, 18, 0.95) 55%,
+    rgba(5, 16, 12, 0.97) 100%
+  );
+  border: 1px solid rgba(208, 165, 72, 0.52);
   box-shadow: inset 0 1px 0 rgba(255, 232, 160, 0.14);
 }
 
@@ -523,28 +644,28 @@
 .animate-ticker {
   display: inline-flex;
   white-space: nowrap;
-  animation: ticker-scroll 22s linear infinite;
+  animation: ticker-scroll 24s linear infinite;
   will-change: transform;
 }
 
 @keyframes lantern-sway {
   0%, 100% {
-    transform: rotate(-5deg);
+    transform: rotate(-4.5deg);
   }
   50% {
-    transform: rotate(5deg);
+    transform: rotate(4.5deg);
   }
 }
 
 .animate-lantern {
   transform-origin: top center;
-  animation: lantern-sway 4.2s ease-in-out infinite;
+  animation: lantern-sway 4.5s ease-in-out infinite;
   will-change: transform;
 }
 
 .animate-lantern-delayed {
   transform-origin: top center;
-  animation: lantern-sway 4.8s ease-in-out infinite 1.2s;
+  animation: lantern-sway 5.1s ease-in-out infinite 1.2s;
   will-change: transform;
 }
 
@@ -574,7 +695,7 @@
     opacity: 0.6;
   }
   100% {
-    transform: translateY(-130px) scale(1.1);
+    transform: translateY(-120px) scale(1.1);
     opacity: 0;
   }
 }
@@ -586,50 +707,46 @@
 
 @keyframes mihrab-halo-pulse {
   0%, 100% {
-    opacity: 0.52;
-    transform: scale(0.95);
+    opacity: 0.55;
+    transform: scale(0.96);
   }
   50% {
-    opacity: 1;
-    transform: scale(1.06);
+    opacity: 0.95;
+    transform: scale(1.04);
   }
 }
 
 @keyframes mihrab-arch-pulse {
   0%, 100% {
-    opacity: 0.85;
-    filter: drop-shadow(0 0 8px rgba(244, 198, 84, 0.22));
+    opacity: 0.88;
   }
   50% {
     opacity: 1;
-    filter: drop-shadow(0 0 20px rgba(246, 210, 108, 0.58));
   }
 }
 
 @keyframes mihrab-badge-pulse {
   0%, 100% {
     transform: scale(1);
-    filter: drop-shadow(0 0 8px rgba(244, 198, 84, 0.28));
   }
   50% {
-    transform: scale(1.028);
-    filter: drop-shadow(0 0 18px rgba(248, 214, 114, 0.65));
+    transform: scale(1.025);
   }
 }
 
 .animate-mihrab-halo {
-  animation: mihrab-halo-pulse 4.4s ease-in-out infinite;
+  animation: mihrab-halo-pulse 4.8s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
 .animate-mihrab-arch {
   animation: mihrab-arch-pulse 5.2s ease-in-out infinite;
-  will-change: opacity, filter;
+  will-change: opacity;
 }
 
 .animate-mihrab-badge {
-  animation: mihrab-badge-pulse 4.4s ease-in-out infinite;
-  will-change: transform, filter;
+  animation: mihrab-badge-pulse 4.8s ease-in-out infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -185,19 +185,20 @@ export const EmeraldMosqueSilhouette: React.FC<{ className?: string }> = ({ clas
 
 export const BackgroundMosqueScene: React.FC = () => (
   <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden" aria-hidden="true">
-    {/* Translucent emerald-obsidian vignette framing the 3D architectural mosque & atmospheric sky */}
+    {/* Velvety multi-stop emerald-obsidian vignette framing the 3D mosque & atmospheric sky */}
     <div
       className="absolute inset-0"
       style={{
         background:
-          'radial-gradient(circle at 50% 34%, rgba(6, 20, 15, 0.04) 0%, rgba(5, 16, 12, 0.24) 55%, rgba(3, 10, 8, 0.56) 100%)',
+          'radial-gradient(ellipse 95% 85% at 50% 36%, rgba(8, 28, 20, 0.06) 0%, rgba(6, 24, 17, 0.28) 45%, rgba(4, 16, 11, 0.58) 76%, rgba(3, 10, 7, 0.78) 100%)',
       }}
     />
-    {/* Subtle warm ambient glow behind center arch apex */}
+    {/* Soft ambient emerald-to-gold halo behind center mihrab apex */}
     <div
-      className="absolute left-1/2 top-[22%] -translate-x-1/2 w-[480px] h-[220px] rounded-full blur-3xl opacity-30"
+      className="absolute left-1/2 top-[16%] -translate-x-1/2 w-[62vw] max-w-[700px] h-[30vh] max-h-[320px] rounded-full opacity-40"
       style={{
-        background: 'radial-gradient(circle, rgba(246, 200, 86, 0.45) 0%, rgba(212, 152, 42, 0.1) 55%, transparent 100%)',
+        background:
+          'radial-gradient(ellipse at center, rgba(246, 206, 98, 0.34) 0%, rgba(212, 162, 56, 0.16) 32%, rgba(28, 92, 62, 0.12) 58%, transparent 78%)',
       }}
     />
   </div>

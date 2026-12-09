@@ -16,6 +16,21 @@ const INDONESIAN_MONTHS = [
   'Desember',
 ];
 
+const HIJRI_MONTHS_ID: Record<number, string> = {
+  1: 'Muharram',
+  2: 'Safar',
+  3: 'Rabiulawal',
+  4: 'Rabiulakhir',
+  5: 'Jumadilawal',
+  6: 'Jumadilakhir',
+  7: 'Rajab',
+  8: 'Syaban',
+  9: 'Ramadan',
+  10: 'Syawal',
+  11: 'Zulkaidah',
+  12: 'Zulhijah',
+};
+
 export interface JakartaDateTimeParts {
   year: number;
   month: number; // 1-12
@@ -27,12 +42,46 @@ export interface JakartaDateTimeParts {
   hhmm: string;
   ss: string;
   formattedDate: string; // e.g. "Sabtu, 5 Desember 2026"
+  timeZoneLabel: string;
 }
 
-export function getJakartaParts(date: Date): JakartaDateTimeParts {
-  // Format in Asia/Jakarta (UTC+7 / WIB)
+export function resolveTimeZone(timezoneLabel?: string): {
+  ianaTimeZone: string | undefined;
+  displayLabel: string;
+} {
+  const normalized = (timezoneLabel ?? 'WIB').trim().toUpperCase();
+  if (normalized === 'WIB') {
+    return { ianaTimeZone: 'Asia/Jakarta', displayLabel: 'WIB' };
+  }
+  if (normalized === 'WITA') {
+    return { ianaTimeZone: 'Asia/Makassar', displayLabel: 'WITA' };
+  }
+  if (normalized === 'WIT') {
+    return { ianaTimeZone: 'Asia/Jayapura', displayLabel: 'WIT' };
+  }
+  if (normalized === 'LOKAL' || normalized === 'LOCAL' || normalized === 'AUTO') {
+    const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const offsetMin = -new Date().getTimezoneOffset();
+    if (offsetMin === 420) return { ianaTimeZone: localTz, displayLabel: 'WIB' };
+    if (offsetMin === 480) return { ianaTimeZone: localTz, displayLabel: 'WITA' };
+    if (offsetMin === 540) return { ianaTimeZone: localTz, displayLabel: 'WIT' };
+    const sign = offsetMin >= 0 ? '+' : '-';
+    const absH = Math.floor(Math.abs(offsetMin) / 60);
+    const absM = Math.abs(offsetMin) % 60;
+    const label = absM === 0 ? `UTC${sign}${absH}` : `UTC${sign}${absH}:${String(absM).padStart(2, '0')}`;
+    return { ianaTimeZone: localTz, displayLabel: label };
+  }
+  return { ianaTimeZone: 'Asia/Jakarta', displayLabel: timezoneLabel?.trim() || 'WIB' };
+}
+
+export function getJakartaParts(
+  date: Date,
+  timezoneLabel = 'WIB'
+): JakartaDateTimeParts {
+  const { ianaTimeZone, displayLabel } = resolveTimeZone(timezoneLabel);
+
   const formatter = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Asia/Jakarta',
+    ...(ianaTimeZone ? { timeZone: ianaTimeZone } : {}),
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -40,7 +89,7 @@ export function getJakartaParts(date: Date): JakartaDateTimeParts {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
-    hour12: false,
+    hourCycle: 'h23',
   });
 
   const parts = formatter.formatToParts(date);
@@ -85,7 +134,54 @@ export function getJakartaParts(date: Date): JakartaDateTimeParts {
     hhmm,
     ss,
     formattedDate,
+    timeZoneLabel: displayLabel,
   };
+}
+
+export function formatHijriDate(date: Date, timezoneLabel = 'WIB'): string | null {
+  try {
+    const { ianaTimeZone } = resolveTimeZone(timezoneLabel);
+    const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+      ...(ianaTimeZone ? { timeZone: ianaTimeZone } : {}),
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+    });
+    const parts = fmt.formatToParts(date);
+    const map: Record<string, string> = {};
+    for (const p of parts) {
+      if (p.type !== 'literal') map[p.type] = p.value;
+    }
+    const day = Number(map.day);
+    const monthNum = Number(map.month);
+    const year = Number(map.year);
+    const monthName = HIJRI_MONTHS_ID[monthNum];
+    if (!day || !monthName || !year) return null;
+    return `${day} ${monthName} ${year} H`;
+  } catch {
+    return null;
+  }
+}
+
+export function computeMurotalStartTime(
+  prayers: PrayerScheduleItem[],
+  targetPrayer: string,
+  leadMinutes: number,
+  fallback = '17:36'
+): string {
+  const normalizedTarget = targetPrayer.trim().toLowerCase();
+  const match = prayers.find(
+    (p) =>
+      p.label.trim().toLowerCase() === normalizedTarget ||
+      p.key.toLowerCase() === normalizedTarget
+  );
+  if (!match || !/^\d{2}:\d{2}/.test(match.time)) return fallback;
+  const [hh, mm] = match.time.split(':').map(Number);
+  if (Number.isNaN(hh) || Number.isNaN(mm)) return fallback;
+  const totalMinutes = ((hh * 60 + mm - leadMinutes) % 1440 + 1440) % 1440;
+  const outH = Math.floor(totalMinutes / 60);
+  const outM = totalMinutes % 60;
+  return `${String(outH).padStart(2, '0')}:${String(outM).padStart(2, '0')}`;
 }
 
 export interface NextPrayerInfo {
@@ -118,7 +214,7 @@ export function getNextPrayerInfo(
 ): NextPrayerInfo {
   const nowSeconds = nowParts.hours * 3600 + nowParts.minutes * 60 + nowParts.seconds;
 
-  // Determine the next prayer (skipping Terbit for adzan countdown if needed, or keeping next adzan prayer)
+  // Determine the next prayer (skipping Terbit for adzan countdown)
   const adzanPrayers = config.prayers.filter((p) => p.key !== 'terbit');
   const sorted = [...adzanPrayers].sort(
     (a, b) => parseTimeToSeconds(a.time) - parseTimeToSeconds(b.time)

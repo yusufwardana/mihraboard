@@ -8,6 +8,8 @@ import {
   SunMoon,
 } from 'lucide-react';
 import { CameraPresetKey, LightingPresetKey } from '../three/mosqueScene';
+import { ResolvedDisplayMode } from '../types/board';
+import { resolveTimeZone } from '../utils/prayerTime';
 
 interface Scene3DControlDockProps {
   collapsed: boolean;
@@ -24,6 +26,8 @@ interface Scene3DControlDockProps {
   onExit3D: () => void;
   mosqueName: string;
   activeSkyPhaseLabel: string;
+  timezoneLabel?: string;
+  displayMode?: ResolvedDisplayMode;
 }
 
 const CAMERA_OPTIONS: { key: CameraPresetKey; label: string }[] = [
@@ -64,36 +68,48 @@ export const Scene3DControlDock: React.FC<Scene3DControlDockProps> = ({
   onExit3D,
   mosqueName,
   activeSkyPhaseLabel,
+  timezoneLabel = 'WIB',
+  displayMode = 'desktop',
 }) => {
+  const tzDisplay = resolveTimeZone(timezoneLabel).displayLabel;
+  const isTv = displayMode === 'tv';
   return (
     <>
-      {/* Minimal Top-Left Spec Badge (Zero Center Obstruction) */}
-      <div className="fixed top-4 left-5 z-20 pointer-events-auto flex items-center gap-3">
+      {/* Minimal Top-Left Spec Badge (Respects 5% TV Overscan Safe Area) */}
+      <div
+        className={`fixed z-20 pointer-events-auto flex items-center gap-3 ${
+          isTv ? 'top-[4.8vh] left-[4.8vw]' : 'top-4 left-4 sm:left-5'
+        }`}
+      >
         <div className="rounded-xl border border-[#D9AC4A]/55 bg-[#071A13]/92 px-3.5 py-2 shadow-[0_8px_24px_rgba(0,0,0,0.55)]">
-          <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.06em] uppercase text-[#F4C960]">
+          <div className="flex items-center gap-2 text-[11px] sm:text-xs font-bold tracking-[0.06em] uppercase text-[#F4C960]">
             <span>3D MASJID</span>
             <span aria-hidden="true" className="text-[#D4A74A]/70">·</span>
             <span className="text-slate-200 font-semibold normal-case tracking-normal">
               Langit: {manualSunHourActive ? `${formatDecimalHour(sunHour)} (${activeSkyPhaseLabel})` : lightingMood === 'auto' ? `Otomatis (${activeSkyPhaseLabel})` : activeSkyPhaseLabel}
             </span>
           </div>
-          <p className="font-serif-display text-sm font-semibold text-white leading-tight mt-0.5">
+          <p className="font-serif-display text-sm sm:text-base font-semibold text-white leading-tight mt-0.5">
             {mosqueName}
           </p>
         </div>
       </div>
 
-      {/* Unified Collapsible Bottom Control Dock (Solid/RGBA surfaces, zero backdrop-filter over WebGL) */}
+      {/* Unified Collapsible Bottom Control Dock (Respects 5% TV Safe Area) */}
       <div
-        className={`fixed left-1/2 -translate-x-1/2 bottom-5 z-20 w-[min(1040px,95vw)] flex flex-col items-center pointer-events-none transition-transform duration-300 ease-out ${
-          collapsed ? 'translate-y-[calc(100%-1.75rem)]' : 'translate-y-0'
+        className={`fixed left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none transition-transform duration-300 ease-out ${
+          isTv
+            ? 'bottom-[4.8vh] w-[min(1200px,90vw)]'
+            : 'bottom-4 sm:bottom-5 w-[min(1040px,94vw)]'
+        } ${
+          collapsed ? 'translate-y-[calc(100%-2rem)]' : 'translate-y-0'
         }`}
       >
         {/* Collapse / Expand Toggle Handle */}
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="pointer-events-auto inline-flex items-center gap-1.5 px-3.5 py-1 rounded-t-xl border border-b-0 border-[#D9AC4A]/55 bg-[#071A13]/95 text-[#F4C960] text-[11px] font-bold tracking-wider uppercase hover:bg-[#0D2B20] transition-colors cursor-pointer"
+          className="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-1.5 min-h-[2.2rem] rounded-t-xl border border-b-0 border-[#D9AC4A]/55 bg-[#071A13]/95 text-[#F4C960] text-xs font-bold tracking-wider uppercase hover:bg-[#0D2B20] transition-colors cursor-pointer"
           title="Sembunyikan / Tampilkan Kontrol (Shortcut: H)"
         >
           {collapsed ? (
@@ -175,9 +191,9 @@ export const Scene3DControlDock: React.FC<Scene3DControlDockProps> = ({
               <button
                 type="button"
                 onClick={onExit3D}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F4C960] hover:bg-[#fae08e] text-[#071A13] text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[2.4rem] rounded-lg bg-[#F4C960] hover:bg-[#fae08e] text-[#071A13] text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
-                <LayoutDashboard className="w-3.5 h-3.5" />
+                <LayoutDashboard className="w-4 h-4" />
                 <span>Kembali ke Papan TV</span>
               </button>
             </div>
@@ -199,7 +215,7 @@ export const Scene3DControlDock: React.FC<Scene3DControlDockProps> = ({
               className="w-full h-1.5 accent-[#F4C960] cursor-pointer"
             />
             <span className="text-xs font-bold tabular-nums text-white bg-[#0C261C] border border-white/15 px-2.5 py-0.5 rounded-md whitespace-nowrap shrink-0">
-              {formatDecimalHour(sunHour)} WIB
+              {formatDecimalHour(sunHour)} {tzDisplay}
             </span>
           </div>
         </div>

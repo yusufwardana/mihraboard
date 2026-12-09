@@ -10,6 +10,8 @@ export interface PrayerScheduleItem {
 export type BoardMode = 'NORMAL' | 'ADZAN' | 'IQAMAH' | 'SHOLAT';
 export type MurotalStatus = 'SIAGA' | 'MEMUTAR' | 'NONAKTIF';
 export type InfoSlideMode = 'welcome' | 'transparency' | 'announcement';
+export type DisplayModePreference = 'auto' | 'mobile' | 'tablet' | 'desktop' | 'tv';
+export type ResolvedDisplayMode = 'mobile' | 'tablet' | 'desktop' | 'tv';
 
 export interface TransparencyEntry {
   id: string;
@@ -29,6 +31,10 @@ export interface BoardConfig {
   timezoneLabel: string;
   useSnapshotTime: boolean;
   snapshotIso: string;
+  autoSyncClock?: boolean;
+  clockOffsetSeconds?: number;
+  displayMode?: DisplayModePreference;
+  adzanAudioEnabled?: boolean;
   prayers: PrayerScheduleItem[];
   bigDayTitle: string;
   bigDayDaysLeft: number;

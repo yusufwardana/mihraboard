@@ -107,7 +107,12 @@ export function mountMosqueScene(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = _skyState.exposure;
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+  const targetPixelRatio = isSoftwareGl
+    ? 1
+    : width >= 2400
+      ? 1
+      : Math.min(window.devicePixelRatio, 1.5);
+  renderer.setPixelRatio(targetPixelRatio);
   renderer.shadowMap.enabled = !isSoftwareGl;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.style.display = 'block';
@@ -300,7 +305,12 @@ export function mountMosqueScene(
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    const nextRatio = isSoftwareGl
+      ? 1
+      : w >= 2400
+        ? 1
+        : Math.min(window.devicePixelRatio, 1.5);
+    renderer.setPixelRatio(nextRatio);
   };
   window.addEventListener('resize', handleResize);
 

@@ -16,7 +16,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { LogOut, Settings } from 'lucide-react';
+import { Eye, EyeOff, LogOut, Settings } from 'lucide-react';
+import { LocalAdminWorkspace } from '../components/LocalAdminWorkspace';
 import { DEFAULT_BOARD_CONFIG } from '../data/defaultBoardData';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
@@ -138,21 +139,35 @@ function errMessage(e: unknown): string {
   return 'Terjadi kesalahan.';
 }
 
+function translateAuthError(e: unknown): string {
+  const msg = errMessage(e);
+  if (/invalid login credentials/i.test(msg)) {
+    return 'Email atau kata sandi salah — atau akun admin belum dibuat / belum dikonfirmasi di dashboard Supabase (Authentication → Users → Add user, pastikan opsi "Auto Confirm User" dicentang).';
+  }
+  if (/email not confirmed/i.test(msg)) {
+    return 'Email akun ini belum dikonfirmasi. Buka dashboard Supabase → Authentication → Users dan aktifkan konfirmasi email user tersebut.';
+  }
+  if (/rate limit|too many requests/i.test(msg)) {
+    return 'Terlalu banyak percobaan login atau reset. Tunggu beberapa saat lalu coba lagi.';
+  }
+  return msg;
+}
+
 /* ------------------------------------------------------------------ */
 /* Shared UI bits (emerald/gold, matching the board)                   */
 /* ------------------------------------------------------------------ */
 
 const inputCls =
-  'w-full rounded-lg bg-[#0C241B] border border-white/15 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F4C960]';
+  'w-full min-h-[2.65rem] rounded-lg bg-[#0C241B] border border-white/15 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#F4C960]';
 const labelCls = 'block text-xs font-medium text-slate-300 mb-1';
 const goldBtnCls =
-  'px-4 py-2 rounded-lg bg-[#F4C960] hover:bg-[#fae08e] text-sm font-bold text-[#071812] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'min-h-[2.65rem] px-4 py-2 rounded-lg bg-[#F4C960] hover:bg-[#fae08e] text-sm font-bold text-[#071812] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 const ghostBtnCls =
-  'px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-sm text-slate-200 border border-white/10 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'min-h-[2.65rem] px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-sm text-slate-200 border border-white/10 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center';
 const dangerBtnCls =
-  'px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-xs font-medium text-red-300 border border-red-500/30 transition-colors cursor-pointer';
+  'min-h-[2.5rem] px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-xs font-medium text-red-300 border border-red-500/30 transition-colors cursor-pointer';
 const cardCls =
-  'rounded-xl bg-[#0B1E17] border border-[#D9AC4A]/25 p-4 sm:p-5';
+  'rounded-xl bg-[#0B1E17] border border-[#D9AC4A]/25 p-4 sm:p-5 lg:p-6';
 
 function Notice({
   kind,
@@ -192,11 +207,18 @@ export default function AdminPage() {
   const [authChecked, setAuthChecked] = useState(false);
   const [tab, setTab] = useState<TabKey>('jadwal');
 
-  // Login form
+  // Login & password recovery form
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loginBusy, setLoginBusy] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [loginInfo, setLoginInfo] = useState<string | null>(null);
+  const [recoveryMode, setRecoveryMode] = useState<boolean>(() =>
+    window.location.hash.includes('type=recovery')
+  );
+  const [newPassword, setNewPassword] = useState('');
+  const [recoveryBusy, setRecoveryBusy] = useState(false);
 
   useEffect(() => {
     if (!supabase) {
@@ -210,8 +232,12 @@ export default function AdminPage() {
       setAuthChecked(true);
     });
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => {
-        if (mounted) setSession(nextSession);
+      (event, nextSession) => {
+        if (!mounted) return;
+        setSession(nextSession);
+        if (event === 'PASSWORD_RECOVERY') {
+          setRecoveryMode(true);
+        }
       }
     );
     return () => {
@@ -224,6 +250,7 @@ export default function AdminPage() {
     if (!supabase) return;
     setLoginBusy(true);
     setLoginError(null);
+    setLoginInfo(null);
     try {
       const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
@@ -231,9 +258,53 @@ export default function AdminPage() {
       });
       if (error) throw error;
     } catch (e) {
-      setLoginError(errMessage(e));
+      setLoginError(translateAuthError(e));
     } finally {
       setLoginBusy(false);
+    }
+  };
+
+  const handleResetPasswordEmail = async () => {
+    if (!supabase) return;
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setLoginError('Masukkan alamat email admin terlebih dahulu untuk mengirim link reset kata sandi.');
+      return;
+    }
+    setLoginBusy(true);
+    setLoginError(null);
+    setLoginInfo(null);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: `${window.location.origin}/#/admin`,
+      });
+      if (error) throw error;
+      setLoginInfo(`Link atur ulang kata sandi telah dikirim ke ${cleanEmail}. Periksa kotak masuk atau folder spam Anda.`);
+    } catch (e) {
+      setLoginError(translateAuthError(e));
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  const handleUpdateRecoveredPassword = async () => {
+    if (!supabase) return;
+    if (newPassword.length < 6) {
+      setLoginError('Kata sandi baru minimal 6 karakter.');
+      return;
+    }
+    setRecoveryBusy(true);
+    setLoginError(null);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      setRecoveryMode(false);
+      setNewPassword('');
+      window.location.hash = '#/admin';
+    } catch (e) {
+      setLoginError(translateAuthError(e));
+    } finally {
+      setRecoveryBusy(false);
     }
   };
 
@@ -241,23 +312,66 @@ export default function AdminPage() {
     if (!supabase) return;
     await supabase.auth.signOut();
     setSession(null);
+    setRecoveryMode(false);
   };
 
   if (!isSupabaseConfigured || !supabase) {
-    return (
-      <AdminShell>
-        <Notice
-          kind="err"
-          text="Supabase belum dikonfigurasi di aplikasi ini (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY belum diset). Halaman admin tidak bisa dibuka sampai env var tersebut terpasang."
-        />
-      </AdminShell>
-    );
+    return <LocalAdminWorkspace />;
   }
 
   if (!authChecked) {
     return (
       <AdminShell>
         <p className="text-sm text-slate-400">Memeriksa sesi login…</p>
+      </AdminShell>
+    );
+  }
+
+  if (recoveryMode && session) {
+    return (
+      <AdminShell>
+        <div className={cardCls}>
+          <h2 className="text-lg font-bold text-[#F4C960]">Atur Kata Sandi Baru</h2>
+          <p className="text-sm text-slate-400 mt-1">
+            Masukkan kata sandi baru untuk akun admin {session.user.email}.
+          </p>
+          <form
+            className="mt-4 space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleUpdateRecoveredPassword();
+            }}
+          >
+            <div>
+              <label className={labelCls} htmlFor="new-admin-password">
+                Kata sandi baru (min. 6 karakter)
+              </label>
+              <input
+                id="new-admin-password"
+                type="password"
+                minLength={6}
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className={inputCls}
+                placeholder="••••••••"
+              />
+            </div>
+            {loginError && <Notice kind="err" text={loginError} />}
+            <div className="flex gap-2">
+              <button type="submit" disabled={recoveryBusy} className={goldBtnCls}>
+                {recoveryBusy ? 'Menyimpan…' : 'Simpan Kata Sandi'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRecoveryMode(false)}
+                className={ghostBtnCls}
+              >
+                Lewati
+              </button>
+            </div>
+          </form>
+        </div>
       </AdminShell>
     );
   }
@@ -297,25 +411,51 @@ export default function AdminPage() {
               <label className={labelCls} htmlFor="admin-password">
                 Kata sandi
               </label>
-              <input
-                id="admin-password"
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={inputCls}
-                placeholder="••••••••"
-              />
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className={`${inputCls} pr-10`}
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
             {loginError && <Notice kind="err" text={loginError} />}
-            <button type="submit" disabled={loginBusy} className={goldBtnCls}>
-              {loginBusy ? 'Memeriksa…' : 'Masuk'}
-            </button>
+            {loginInfo && <Notice kind="ok" text={loginInfo} />}
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="submit" disabled={loginBusy} className={goldBtnCls}>
+                {loginBusy ? 'Memeriksa…' : 'Masuk'}
+              </button>
+              <button
+                type="button"
+                disabled={loginBusy}
+                onClick={() => void handleResetPasswordEmail()}
+                className="text-xs text-[#F4C960] hover:text-[#fae08e] underline underline-offset-4 cursor-pointer"
+              >
+                Lupa kata sandi?
+              </button>
+            </div>
           </form>
-          <p className="text-xs text-slate-500 mt-4">
-            Akun admin dibuat di dashboard Supabase (Authentication → Users →
-            Add user). Tidak ada pendaftaran dari halaman ini.
+          <p className="text-xs text-slate-400 mt-4 leading-relaxed">
+            Belum punya akun? Buat akun admin pertama di dashboard Supabase
+            (<strong>Authentication → Users → Add user</strong>) dan pastikan{' '}
+            <strong>Auto Confirm User</strong> aktif.
           </p>
         </div>
         <p className="mt-4 text-center">
@@ -328,9 +468,9 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="min-h-dvh w-full bg-[#06110D] text-slate-100">
-      <header className="sticky top-0 z-10 bg-[#06110D]/95 border-b border-[#D9AC4A]/25 backdrop-blur">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div className="h-dvh w-full bg-[#06110D] text-slate-100 overflow-y-auto overflow-x-hidden">
+      <header className="sticky top-0 z-10 bg-[#06110D]/98 border-b border-[#D9AC4A]/25">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-[4.8vw] py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <Settings className="w-5 h-5 text-[#F4C960] shrink-0" />
             <div className="min-w-0">
@@ -357,13 +497,13 @@ export default function AdminPage() {
             </button>
           </div>
         </div>
-        <nav className="max-w-4xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto">
+        <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-[4.8vw] pb-2.5 flex flex-wrap gap-2">
           {TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`min-h-[2.4rem] px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 tab === t.key
                   ? 'bg-[#F4C960] text-[#071812] font-bold'
                   : 'bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10'
@@ -375,7 +515,7 @@ export default function AdminPage() {
         </nav>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-5 space-y-4">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-[4.8vw] py-5 pb-12 space-y-4">
         {tab === 'jadwal' && <ScheduleSection />}
         {tab === 'pengumuman' && <AnnouncementsSection />}
         {tab === 'kas' && <CashSection />}
@@ -387,8 +527,8 @@ export default function AdminPage() {
 
 function AdminShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh w-full bg-[#06110D] text-slate-100 flex items-start sm:items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md">
+    <div className="h-dvh w-full bg-[#06110D] text-slate-100 overflow-y-auto overflow-x-hidden flex items-start sm:items-center justify-center px-4 sm:px-6 lg:px-[4.8vw] py-10">
+      <div className="w-full max-w-md my-auto">
         <h1 className="text-xl font-bold text-[#F4C960] mb-4 text-center">
           Admin Board — Mihrab Connect
         </h1>
@@ -514,7 +654,7 @@ function ScheduleSection() {
       {loading ? (
         <p className="text-sm text-slate-400 mt-4">Memuat jadwal…</p>
       ) : (
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 grid grid-cols-1 xl:grid-cols-2 gap-3">
           {items.map((p) => (
             <div
               key={p.key}
@@ -604,6 +744,7 @@ function AnnouncementsSection() {
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<number | 'new' | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [form, setForm] = useState<Omit<AnnouncementRow, 'id'>>(EMPTY_ANNOUNCEMENT);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
     null
@@ -690,12 +831,12 @@ function AnnouncementsSection() {
 
   const handleDelete = async (id: number) => {
     if (!supabase) return;
-    if (!window.confirm('Hapus pengumuman ini?')) return;
     setBusy(true);
     setNotice(null);
     try {
       const { error } = await supabase.from('announcements').delete().eq('id', id);
       if (error) throw error;
+      setConfirmDeleteId(null);
       setNotice({ kind: 'ok', text: 'Pengumuman dihapus.' });
       await load();
     } catch (e) {
@@ -756,14 +897,34 @@ function AnnouncementsSection() {
                   >
                     Ubah
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleDelete(row.id)}
-                    disabled={busy}
-                    className={dangerBtnCls}
-                  >
-                    Hapus
-                  </button>
+                  {confirmDeleteId === row.id ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(row.id)}
+                        disabled={busy}
+                        className={dangerBtnCls}
+                      >
+                        Yakin Hapus
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className={ghostBtnCls}
+                      >
+                        Batal
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(row.id)}
+                      disabled={busy}
+                      className={dangerBtnCls}
+                    >
+                      Hapus
+                    </button>
+                  )}
                 </div>
               </div>
             </li>
@@ -889,6 +1050,7 @@ function CashSection() {
   const [direction, setDirection] = useState<'in' | 'out'>('in');
   const [note, setNote] = useState('');
   const [entryDate, setEntryDate] = useState<string>(jakartaTodayIso());
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
     null
   );
@@ -956,7 +1118,6 @@ function CashSection() {
 
   const handleDelete = async (id: number) => {
     if (!supabase) return;
-    if (!window.confirm('Hapus entri kas ini?')) return;
     setBusy(true);
     setNotice(null);
     try {
@@ -965,6 +1126,7 @@ function CashSection() {
         .delete()
         .eq('id', id);
       if (error) throw error;
+      setConfirmDeleteId(null);
       setNotice({ kind: 'ok', text: 'Entri kas dihapus.' });
       await load();
     } catch (e) {
@@ -1084,14 +1246,34 @@ function CashSection() {
                   >
                     {formatRupiah(Number.isNaN(n) ? 0 : n, true)}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleDelete(row.id)}
-                    disabled={busy}
-                    className={dangerBtnCls}
-                  >
-                    Hapus
-                  </button>
+                  {confirmDeleteId === row.id ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(row.id)}
+                        disabled={busy}
+                        className={dangerBtnCls}
+                      >
+                        Yakin Hapus
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className={ghostBtnCls}
+                      >
+                        Batal
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(row.id)}
+                      disabled={busy}
+                      className={dangerBtnCls}
+                    >
+                      Hapus
+                    </button>
+                  )}
                 </div>
               </li>
             );

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Settings } from 'lucide-react';
 import { AnnouncementTicker } from './components/AnnouncementTicker';
 import { BoardHeader } from './components/BoardHeader';
@@ -16,13 +16,20 @@ import { PrayerScheduleCard } from './components/PrayerScheduleCard';
 import { Scene3DControlDock } from './components/Scene3DControlDock';
 import { DEFAULT_BOARD_CONFIG } from './data/defaultBoardData';
 import { useBoardData } from './hooks/useBoardData';
+import { useDisplayMode } from './hooks/useDisplayMode';
+import {
+  BOARD_STORAGE_KEY,
+  LOCAL_CONFIG_UPDATED_EVENT,
+  loadLocalBoardConfig,
+} from './lib/localBoardStorage';
 import AdminPage from './pages/AdminPage';
 import { CameraPresetKey, LightingPresetKey } from './three/mosqueScene';
 import { getPhaseLabelForHour } from './three/skyDome';
 import { BoardConfig, InfoSlideMode } from './types/board';
 import { getActivePrayerKey, getJakartaParts, getNextPrayerInfo } from './utils/prayerTime';
-
-const STORAGE_KEY = 'mihrab_connect_board_config_v1';
+import { autoSyncClockWithServer } from './utils/timeSync';
+import { useTvRemoteNavigation } from './utils/tvRemoteNav';
+import { playAdzanReminderChime } from './utils/adzanAudio';
 
 const PRESET_PHASE_LABELS: Record<Exclude<LightingPresetKey, 'auto'>, string> = {
   subuh: 'Subuh / Fajar',
@@ -50,19 +57,10 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const [config, setConfig] = useState<BoardConfig>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        return { ...DEFAULT_BOARD_CONFIG, ...JSON.parse(saved) };
-      }
-    } catch {
-      // Ignore storage read error
-    }
-    return DEFAULT_BOARD_CONFIG;
-  });
+  const [config, setConfig] = useState<BoardConfig>(() => loadLocalBoardConfig());
 
   const [now, setNow] = useState<Date>(() => new Date());
+  const [serverOffsetMs, setServerOffsetMs] = useState<number>(0);
   const [slideMode, setSlideMode] = useState<InfoSlideMode>('welcome');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -86,7 +84,7 @@ export default function App() {
     setConfig(next);
   }, [board.config, board.loading, board.source]);
 
-  // Three.js 3D Sanctuary State (sky automatically interprets live WIB clock by default)
+  // Three.js 3D Sanctuary State (sky automatically interprets live clock by default)
   const [viewMode, setViewMode] = useState<'board' | 'scene3d'>('board');
   const [cameraPreset, setCameraPreset] = useState<CameraPresetKey>('facade');
   const [lightingMood, setLightingMood] = useState<LightingPresetKey>('auto');
@@ -97,19 +95,96 @@ export default function App() {
   // Persist config changes
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+      localStorage.setItem(BOARD_STORAGE_KEY, JSON.stringify(config));
     } catch {
       // Ignore storage write error
     }
   }, [config]);
 
-  // 1-second live clock tick
+  // Keep board state synchronized with changes made in Local Admin (#/admin) or another tab
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNow(new Date());
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+    if (board.source === 'supabase') return;
+    const syncFromStorage = () => {
+      setConfig(loadLocalBoardConfig());
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === BOARD_STORAGE_KEY) syncFromStorage();
+    };
+    window.addEventListener(LOCAL_CONFIG_UPDATED_EVENT, syncFromStorage);
+    window.addEventListener('storage', onStorage);
+    if (hash !== '#/admin' && !hash.startsWith('#/admin/')) {
+      syncFromStorage();
+    }
+    return () => {
+      window.removeEventListener(LOCAL_CONFIG_UPDATED_EVENT, syncFromStorage);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [board.source, hash]);
+
+  // Background server clock calibration when autoSyncClock is enabled
+  useEffect(() => {
+    if (config.autoSyncClock === false) {
+      setServerOffsetMs(0);
+      return;
+    }
+    let cancelled = false;
+    void autoSyncClockWithServer().then((res) => {
+      if (!cancelled) setServerOffsetMs(res.offsetMs);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [config.autoSyncClock]);
+
+  const effectiveOffsetMs =
+    (config.autoSyncClock === false ? 0 : serverOffsetMs) +
+    (config.clockOffsetSeconds ?? 0) * 1000;
+
+  // Exact second-aligned clock tick + instant refresh on tab focus/visibility
+  useEffect(() => {
+    let timerId = 0;
+    const scheduleTick = () => {
+      const current = new Date();
+      setNow(current);
+      const adjustedMs = current.getTime() + effectiveOffsetMs;
+      const delay = 1000 - (((adjustedMs % 1000) + 1000) % 1000);
+      timerId = window.setTimeout(scheduleTick, Math.max(50, delay + 10));
+    };
+    const handleResume = () => {
+      window.clearTimeout(timerId);
+      scheduleTick();
+    };
+    scheduleTick();
+    window.addEventListener('focus', handleResume);
+    document.addEventListener('visibilitychange', handleResume);
+    return () => {
+      window.clearTimeout(timerId);
+      window.removeEventListener('focus', handleResume);
+      document.removeEventListener('visibilitychange', handleResume);
+    };
+  }, [effectiveOffsetMs]);
+
+  const { resolvedMode, autoDetectedMode } = useDisplayMode(
+    config.displayMode ?? 'auto'
+  );
+
+  const handleRemoteBack = useCallback((): boolean => {
+    if (settingsOpen) {
+      setSettingsOpen(false);
+      return true;
+    }
+    if (hash === '#/admin' || hash.startsWith('#/admin/')) {
+      window.location.hash = '#';
+      return true;
+    }
+    if (viewMode === 'scene3d') {
+      setViewMode('board');
+      return true;
+    }
+    return false;
+  }, [hash, settingsOpen, viewMode]);
+
+  useTvRemoteNavigation({ onBack: handleRemoteBack });
 
   // Keyboard shortcuts: 's' settings, 'f' fullscreen, '3' toggle 3D scene, 'h' collapse 3D dock
   useEffect(() => {
@@ -126,8 +201,6 @@ export default function App() {
         setViewMode((prev) => (prev === 'board' ? 'scene3d' : 'board'));
       } else if (key === 'h') {
         setDockCollapsed((prev) => !prev);
-      } else if (e.key === 'Escape') {
-        setSettingsOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -158,10 +231,33 @@ export default function App() {
     if (config.useSnapshotTime) {
       return new Date(config.snapshotIso);
     }
-    return now;
-  }, [config.useSnapshotTime, config.snapshotIso, now]);
+    return new Date(now.getTime() + effectiveOffsetMs);
+  }, [config.useSnapshotTime, config.snapshotIso, now, effectiveOffsetMs]);
 
-  const timeParts = useMemo(() => getJakartaParts(activeDate), [activeDate]);
+  const timeParts = useMemo(
+    () => getJakartaParts(activeDate, config.timezoneLabel),
+    [activeDate, config.timezoneLabel]
+  );
+
+  const lastChimeKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (config.adzanAudioEnabled === false) return;
+    const currentHHMM = timeParts.hhmm;
+    const currentSec = timeParts.seconds;
+    if (currentSec <= 3) {
+      const matchingPrayer = config.prayers.find(
+        (p) => p.key !== 'terbit' && p.time === currentHHMM
+      );
+      if (matchingPrayer) {
+        const chimeKey = `${currentHHMM}-${matchingPrayer.key}`;
+        if (lastChimeKeyRef.current !== chimeKey) {
+          lastChimeKeyRef.current = chimeKey;
+          playAdzanReminderChime();
+        }
+      }
+    }
+  }, [timeParts.hhmm, timeParts.seconds, config.prayers, config.adzanAudioEnabled]);
+
   const timeOfDayHour = useMemo(
     () => timeParts.hours + timeParts.minutes / 60 + timeParts.seconds / 3600,
     [timeParts]
@@ -195,19 +291,30 @@ export default function App() {
     // Restore the DB-fetched config when available, else the hardcoded default.
     setConfig(remoteConfigRef.current ?? DEFAULT_BOARD_CONFIG);
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(BOARD_STORAGE_KEY);
     } catch {
       // Ignore
     }
   };
 
   // Hash-routed admin page (checked after all hooks above).
-  if (hash === '#/admin' || hash.startsWith('#/admin/')) {
+  if (
+    hash === '#/admin' ||
+    hash.startsWith('#/admin/') ||
+    hash.includes('type=recovery')
+  ) {
     return <AdminPage />;
   }
 
+  const isWidescreenFixed =
+    resolvedMode === 'desktop' || resolvedMode === 'tv';
+
   return (
-    <div className="relative min-h-dvh lg:h-dvh w-full bg-[#06110D] select-none lg:overflow-hidden">
+    <div
+      className={`relative w-full bg-[#06110D] select-none ${
+        isWidescreenFixed ? 'h-dvh overflow-hidden' : 'min-h-dvh overflow-x-hidden'
+      }`}
+    >
       {/* Persistent Full-Bleed Three.js 3D Mosque Sanctuary + Time-Aware Animated Sky */}
       <MosqueCanvas3D
         cameraPreset={cameraPreset}
@@ -222,11 +329,14 @@ export default function App() {
           {/* Translucent Emerald-Obsidian Vignette Overlay */}
           <BackgroundMosqueScene />
 
-          {/* Subtle hover-only settings trigger in top-right corner */}
+          {/* Subtle mouse-hover corner settings trigger inside TV safe area */}
           <button
             type="button"
+            tabIndex={-1}
             onClick={() => setSettingsOpen(true)}
-            className="fixed top-2 right-2 z-30 p-2 rounded-full bg-[#0B1E17]/88 border border-[#D9AC4A]/40 text-[#F4C960] opacity-0 hover:opacity-100 focus:opacity-100 transition-opacity duration-200 cursor-pointer"
+            className={`fixed z-30 p-2 rounded-full bg-[#0B1E17]/88 border border-[#D9AC4A]/40 text-[#F4C960] opacity-0 hover:opacity-100 transition-opacity duration-200 cursor-pointer ${
+              resolvedMode === 'tv' ? 'top-[4.8vh] right-[4.8vw]' : 'top-2 right-2'
+            }`}
             title="Pengaturan Papan TV (Shortcut: S)"
             aria-label="Pengaturan Papan TV"
           >
@@ -238,6 +348,7 @@ export default function App() {
             <BoardHeader
               config={config}
               timeParts={timeParts}
+              displayMode={resolvedMode}
               onOpenSettings={() => setSettingsOpen(true)}
               onEnter3DMode={() => setViewMode('scene3d')}
             />
@@ -284,6 +395,8 @@ export default function App() {
           onExit3D={() => setViewMode('board')}
           mosqueName={config.mosqueName}
           activeSkyPhaseLabel={activeSkyPhaseLabel}
+          timezoneLabel={config.timezoneLabel}
+          displayMode={resolvedMode}
         />
       )}
 
@@ -296,6 +409,8 @@ export default function App() {
         onReset={handleReset}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
+        resolvedDisplayMode={resolvedMode}
+        autoDetectedDisplayMode={autoDetectedMode}
       />
     </div>
   );

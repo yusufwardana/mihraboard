@@ -11,6 +11,10 @@ export const DEFAULT_BOARD_CONFIG: BoardConfig = {
   timezoneLabel: 'WIB',
   useSnapshotTime: false,
   snapshotIso: '2026-12-05T09:33:03+07:00',
+  autoSyncClock: true,
+  clockOffsetSeconds: 0,
+  displayMode: 'auto',
+  adzanAudioEnabled: true,
   prayers: [
     { key: 'subuh', label: 'Subuh', time: '03:47', iqamahMinutes: 10 },
     { key: 'terbit', label: 'Terbit', time: '05:10', iqamahMinutes: null },

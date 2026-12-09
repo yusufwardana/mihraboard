@@ -1,5 +1,6 @@
 import React from 'react';
 import { PrayerKey, PrayerScheduleItem } from '../types/board';
+import { resolveTimeZone } from '../utils/prayerTime';
 import { MosqueDomeGlyph } from './Ornaments';
 
 interface PrayerScheduleCardProps {
@@ -31,7 +32,7 @@ export const PrayerScheduleCard: React.FC<PrayerScheduleCardProps> = ({
           </h2>
         </div>
         <span className="tv-fs-schedule-tz px-[0.8em] py-[0.18em] rounded-full border border-[#D4A74A]/60 bg-[#0D241B]/85 text-[#F4C960] font-bold tracking-wider uppercase shrink-0">
-          {timezoneLabel}
+          {resolveTimeZone(timezoneLabel).displayLabel}
         </span>
       </div>
 
@@ -42,13 +43,13 @@ export const PrayerScheduleCard: React.FC<PrayerScheduleCardProps> = ({
           return (
             <div
               key={prayer.key}
-              className={`rounded-xl px-4 py-2 flex items-center justify-between gap-2 min-h-0 transition-all duration-300 ${
+              className={`rounded-xl px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2 min-h-0 transition-all duration-300 ${
                 isActive ? 'tv-prayer-row-active' : 'tv-prayer-row'
               }`}
             >
-              <div className="flex items-baseline gap-3 min-w-0">
+              <div className="flex items-baseline gap-2 sm:gap-3 min-w-0">
                 <span
-                  className={`tv-fs-prayer-name font-bold w-[5.2em] shrink-0 ${
+                  className={`tv-fs-prayer-name font-bold w-[4.8em] sm:w-[5.2em] shrink-0 ${
                     isActive
                       ? 'text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]'
                       : 'text-[#EDF2FA]'

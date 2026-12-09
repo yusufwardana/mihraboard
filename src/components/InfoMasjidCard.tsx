@@ -29,7 +29,7 @@ export const InfoMasjidCard: React.FC<InfoMasjidCardProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#D9AC4A]/35">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="tv-fs-info-title w-[1.45em] h-[1.45em] rounded-full bg-gradient-to-b from-[#FCE69C] to-[#D19B2E] text-[#081636] font-extrabold flex items-center justify-center shadow-[0_0_10px_rgba(244,198,84,0.4)] shrink-0">
+          <span className="tv-fs-info-title w-[1.45em] h-[1.45em] rounded-full bg-gradient-to-b from-[#FCE69C] to-[#D19B2E] text-[#071A12] font-extrabold flex items-center justify-center shadow-[0_0_10px_rgba(244,198,84,0.4)] shrink-0">
             i
           </span>
           <h2 className="tv-fs-info-title text-[#F4C960] font-bold tracking-[0.06em] uppercase truncate">
@@ -40,7 +40,7 @@ export const InfoMasjidCard: React.FC<InfoMasjidCardProps> = ({
         <button
           type="button"
           onClick={onToggleSlide}
-          className="tv-fs-info-action font-medium text-[#E5ECF6] hover:text-[#F4C960] transition-colors flex items-center gap-2 cursor-pointer shrink-0"
+          className="tv-fs-info-action font-medium text-[#E5ECF6] hover:text-[#F4C960] transition-colors flex items-center gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer shrink-0 min-h-[2.35rem]"
           title="Klik untuk beralih antara Info Masjid dan Transparansi Kas"
         >
           <span>{slideMode === 'transparency' ? 'Info Masjid' : 'Transparansi'}</span>
@@ -54,12 +54,12 @@ export const InfoMasjidCard: React.FC<InfoMasjidCardProps> = ({
           className="relative rounded-xl overflow-hidden border border-[#C8A14A]/35 p-4 flex flex-col justify-between min-h-0"
           style={{
             background:
-              'linear-gradient(180deg, #07291E 0%, #0A3E2A 50%, #051F16 100%)',
+              'linear-gradient(168deg, #092B1E 0%, #0C3A28 42%, #07251A 74%, #04160F 100%)',
           }}
         >
           <div className="min-h-0 overflow-y-auto">
-            <div className="flex items-center justify-between mb-3 gap-2">
-              <span className="tv-gold-pill tv-fs-info-pill px-3.5 py-1 rounded-full font-extrabold tracking-[0.06em] text-[#0A1832] uppercase whitespace-nowrap">
+            <div className="flex flex-wrap items-center justify-between mb-3 gap-2">
+              <span className="tv-gold-pill tv-fs-info-pill px-3.5 py-1 rounded-full font-extrabold tracking-[0.06em] text-[#071A12] uppercase whitespace-nowrap">
                 TRANSPARANSI INFAQ & KAS
               </span>
               <span className="tv-fs-info-pill text-[#C6DFD1] whitespace-nowrap">
@@ -107,7 +107,7 @@ export const InfoMasjidCard: React.FC<InfoMasjidCardProps> = ({
           <button
             type="button"
             onClick={onToggleSlide}
-            className="tv-fs-info-pill mt-3 w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 font-medium text-[#E4F2EA] transition-colors cursor-pointer shrink-0"
+            className="tv-fs-info-pill mt-3 w-full py-2 min-h-[2.4rem] rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 font-medium text-[#E4F2EA] transition-colors cursor-pointer shrink-0"
           >
             Kembali ke Tampilan Utama
           </button>
@@ -117,7 +117,7 @@ export const InfoMasjidCard: React.FC<InfoMasjidCardProps> = ({
           className="relative rounded-xl overflow-hidden border border-[#C8A14A]/35 flex flex-col items-center justify-center text-center px-5 py-6 min-h-[280px] lg:min-h-0"
           style={{
             background:
-              'radial-gradient(circle at 50% 42%, rgba(28, 128, 68, 0.85) 0%, rgba(10, 68, 38, 0.95) 55%, rgba(4, 34, 20, 1) 100%)',
+              'radial-gradient(ellipse 92% 78% at 50% 38%, rgba(24, 96, 62, 0.88) 0%, rgba(13, 58, 39, 0.94) 38%, rgba(7, 35, 24, 0.98) 70%, rgba(4, 19, 13, 1) 100%)',
           }}
         >
           {/* Subtle golden pointed arch frame inside emerald card */}
@@ -171,7 +171,7 @@ export const InfoMasjidCard: React.FC<InfoMasjidCardProps> = ({
 
           <div className="relative z-10 flex flex-col items-center -mt-4">
             <div className="tv-gold-pill tv-fs-info-pill px-[1.3em] py-[0.35em] rounded-full mb-3.5">
-              <span className="text-[#0B1C34] font-extrabold tracking-[0.07em] uppercase whitespace-nowrap">
+              <span className="text-[#071A12] font-extrabold tracking-[0.07em] uppercase whitespace-nowrap">
                 MIHRAB CONNECT BOARD
               </span>
             </div>

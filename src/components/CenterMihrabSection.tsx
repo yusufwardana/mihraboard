@@ -17,13 +17,13 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
     <section className="tv-col-mihrab tv-mihrab-column-grid relative">
       {/* Row 1: Top Mihrab Arch Hero (Container-query aware cell) */}
       <div className="tv-mihrab-arch-cell relative flex flex-col items-center justify-center pt-4 pb-2 px-3 min-h-0">
-        {/* Soft Pulsing Golden Aura Behind Center Mihrab */}
+        {/* Soft Pulsing Golden Aura Behind Center Mihrab (pure radial gradient) */}
         <div
           aria-hidden="true"
-          className="animate-mihrab-halo pointer-events-none absolute inset-x-[12%] top-[6%] bottom-[12%] rounded-full blur-2xl"
+          className="animate-mihrab-halo pointer-events-none absolute inset-x-[10%] top-[4%] bottom-[10%] rounded-full"
           style={{
             background:
-              'radial-gradient(circle at 50% 38%, rgba(246, 206, 102, 0.24) 0%, rgba(217, 161, 54, 0.08) 52%, transparent 78%)',
+              'radial-gradient(circle at 50% 42%, rgba(246, 206, 102, 0.24) 0%, rgba(217, 161, 54, 0.08) 48%, transparent 74%)',
           }}
         />
 
@@ -36,16 +36,16 @@ export const CenterMihrabSection: React.FC<CenterMihrabSectionProps> = ({
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="archStrokeGrad" x1="340" y1="6" x2="340" y2="320" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FFF0B0" />
-              <stop offset="28%" stopColor="#F3C454" />
-              <stop offset="72%" stopColor="#D39A2E" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#8E6319" stopOpacity="0.15" />
+            <linearGradient id="archStrokeGrad" x1="340" y1="0" x2="340" y2="330" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#FFF4D0" />
+              <stop offset="20%" stopColor="#E5B348" />
+              <stop offset="65%" stopColor="#C98F28" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#6E4810" stopOpacity="0.3" />
             </linearGradient>
-            <linearGradient id="archInnerBg" x1="340" y1="20" x2="340" y2="320" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#082017" stopOpacity="0.64" />
-              <stop offset="65%" stopColor="#061710" stopOpacity="0.58" />
-              <stop offset="100%" stopColor="#04100B" stopOpacity="0.28" />
+            <linearGradient id="archInnerBg" x1="340" y1="0" x2="340" y2="330" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#0D2E21" stopOpacity="0.92" />
+              <stop offset="45%" stopColor="#082017" stopOpacity="0.84" />
+              <stop offset="100%" stopColor="#05120D" stopOpacity="0.65" />
             </linearGradient>
             <radialGradient id="archApexHalo" cx="50%" cy="14%" r="45%">
               <stop offset="0%" stopColor="#F7CF68" stopOpacity="0.46" />
